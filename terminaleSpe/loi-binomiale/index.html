@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La planche à débloquer</title>
+<meta name="claude:search" content="Activité interactive en français où l'élève construit une planche de Galton (Galton board) en six étapes : un clou, deux rangées avec un arbre pondéré à compléter, l'arbre qui se replie, le nombre de chemins, la planche déréglée, puis l'histogramme prévu. Questions avec pistes et aides méthodologiques sans réponse, simulation de billes, loi binomiale, coefficients binomiaux, mode libre final. Dessinée comme une gravure scientifique ancienne : noir et blanc, hachures et rouge.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* gravure : papier, encre noire, rouge réservé à ce qui compte */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161513);--ink:light-dark(#111,#ece6d8);--red:light-dark(#c4161c,#ff7d6e);--gr:light-dark(#6d6d6d,#a39d90);--soft:light-dark(#f1f1f1,#25231f);--btn:var(--ink);--on:var(--bg);--line:var(--gr)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.42 'Old Standard TT',Georgia,'Times New Roman',serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:16px max(16px,3vw) 48px}
+h1{font-size:clamp(27px,8.4vw,48px);line-height:1.05;margin:0;font-weight:400;user-select:none;-webkit-user-select:none}
+h2{font-size:25px;line-height:1.2;margin:0 0 8px;font-weight:400}
+p{margin:0 0 12px;max-width:62ch}
+button{font:inherit;font-size:18px;line-height:1.2;min-height:46px;padding:6px 14px;border:1.4px solid var(--ink);border-radius:0;background:none;color:var(--ink);cursor:pointer;touch-action:manipulation}
+button.main{border:4px double var(--ink);font-weight:700}button:disabled{opacity:.4;cursor:default}
+input,select{font:inherit;font-size:20px;min-height:46px;border:0;border-bottom:1.6px solid var(--ink);border-radius:0;background:var(--bg);color:var(--ink);padding:0 8px}
+select{border:1.4px solid var(--ink)}::placeholder{color:var(--gr);font-style:italic;opacity:1}
+input[type=range]{padding:0;border:0;background:none;width:100%;accent-color:var(--red);display:block}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+.o{text-decoration:overline;text-decoration-thickness:1.5px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:6px 24px;padding-bottom:6px;border-bottom:4px double var(--ink);margin-bottom:16px}
+#nav{display:flex;justify-content:space-between}#nav button{width:52px;padding:0;border:0;font-size:21px;color:var(--gr)}#nav button:disabled{opacity:.75}
+#nav button.ok{color:var(--ink)}#nav button[aria-current]{color:var(--red);font-weight:700;text-decoration:underline double 1px;text-underline-offset:5px}
+@media(max-width:759px){.top{justify-content:center}h1{width:100%;text-align:center}#nav{width:100%}}
+.app{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:760px){.app{grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:32px}}
+#bd{position:relative;margin:0 8px 8px 0}
+#bd::before,#bd::after{content:'';position:absolute;opacity:.8}
+#bd::before{left:100%;top:8px;bottom:-8px;width:8px;background:repeating-linear-gradient(var(--ink) 0 1px,transparent 1px 3px)}
+#bd::after{top:100%;left:8px;right:0;height:8px;background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 3px)}
+#cv{display:block;width:100%;height:clamp(340px,47vh,410px);background:var(--bg);color:var(--ink);caret-color:var(--red);column-rule-color:var(--gr)}
+@media(min-width:760px){#cv{height:clamp(440px,68vh,670px)}}
+#fig{margin:14px 0 0;text-align:center;font-style:italic;font-size:17px;max-width:none}
+#ov>*{position:absolute;transform:translate(-50%,-50%)}
+#ov input{width:46px;height:44px;min-height:0;padding:0;text-align:center;font-weight:700;border:1.4px solid var(--ink)}
+#ov input:read-only{background:var(--soft);border-color:var(--gr);font-weight:400}
+#ov button{padding:0;min-height:46px;background:var(--bg);font-size:18px}#ov button[aria-pressed=true]{border:2px solid var(--red);color:var(--red);font-weight:700}
+#drop{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#drop button{flex:1 1 auto;padding-inline:8px}
+</style>
+<div class="top"><h1 id="ti">La planche à débloquer</h1><div id="nav" role="group" aria-label="Étapes"></div></div>
+<div class="app">
+<div><div id="bd"><canvas id="cv" role="img" aria-label="Planche de Galton en construction"></canvas><div id="ov"></div></div><p id="fig"></p><div id="drop"></div></div>
+<style>
+.st{font-size:23px;line-height:1.2;margin-bottom:8px}.st i{color:var(--red)}
+.op{display:grid;gap:8px}.op button{text-align:left;width:100%}.op .good{background:var(--ink);color:var(--bg);opacity:1}
+.q .in>.main,.q form .main,#nx{color:var(--red);font-style:italic}.q .in>.main::after,.q form .main::after,#nx::after{content:' ☞\FE0E';font-style:normal;font-weight:400}
+.num{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.num input{flex:1 1 150px;width:150px}
+#fb{margin-top:14px}#fb p{margin-bottom:12px}#fb{border-top:1px solid var(--ink);padding-top:12px}#fb:empty{display:none}#fb p>b:first-child{display:block;font-size:22px;font-weight:400;font-style:italic;color:var(--red)}#fb .ai{border:4px double var(--ink);padding:10px 14px}#fb .ai>b:first-child{font-size:19px;color:var(--ink)}
+.bn{display:inline-grid;text-align:center;line-height:1.1;border:solid;border-width:0 1.5px;border-radius:12px;padding:0 7px;font-size:.88em;vertical-align:middle}
+sup{line-height:0}
+.ko{margin:0 0 14px;padding-left:20px}.ko li{margin-bottom:6px}
+.w{white-space:nowrap}.w>span{display:inline-block;margin:0 .14em;line-height:1.15}
+.lq{width:100%;padding:12px 14px;border:1px solid var(--ink)}.lq p{margin-bottom:8px}.lq .lk{margin:0}
+.calc{margin:0 0 12px}.calc p{margin:0 0 4px}.calc summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;border-top:1px solid var(--line)}.calc summary::before{content:'+';width:22px;flex:none;font-size:20px}.calc details[open] summary::before{content:'−'}.calc ol{margin:0 0 10px;padding-left:24px}.calc li{margin-bottom:5px}
+.lk{display:flex;gap:6px;align-items:stretch;height:208px;margin-bottom:10px}.lk svg{flex:1 1 0;height:208px;width:0}.lk div{display:grid;grid-template-rows:repeat(4,1fr);gap:6px;flex:0 0 96px}.lk button{padding:0;min-height:0}.lk button[aria-pressed=true]{border:2px solid var(--red);color:var(--red);font-weight:700}
+.hi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.hi label{font-size:17px;font-style:italic;text-align:center}.hi input{width:100%;padding:0 2px;text-align:center}
+#mv{flex-wrap:nowrap}#mv button{flex:1 1 auto;padding-inline:8px;border-color:var(--ink)}#acq{margin-top:22px;border-top:4px double var(--ink);padding-top:12px}#acq ul{margin:0;padding-left:22px;list-style:'§ '}#acq li{margin-bottom:8px}
+.set label{display:flex;justify-content:space-between}.set output{font-weight:800}
+.ck{display:flex;align-items:center;gap:10px;min-height:46px}.ck input{width:22px;height:22px;min-height:0;accent-color:var(--btn)}
+.fo{font-size:21px;line-height:2.9}.fo select{padding:0 4px}
+.low{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}.low button{border-color:var(--line);font-weight:400}
+</style>
+<div><section class="q" id="q" aria-live="polite"></section>
+<div class="low" id="mv"><button id="pv" aria-label="Question précédente">◀ Précédente</button><button id="mn">Menu</button><button id="nv" aria-label="Question suivante">Suivante ▶</button></div>
+<section id="acq"><h2>À retenir</h2><ul id="al"></ul></section>
+<div class="low"><button id="re">Tout recommencer</button><button id="sk" hidden>Passer (professeur)</button></div></div>
+</div></main>
+<style>
+#dl{border:4px double var(--ink);border-radius:0;padding:0;width:min(560px,calc(100vw - 24px));max-height:86dvh;background:var(--bg);color:var(--ink);overflow:auto}#dl::backdrop{background:#000a}
+#dl>div{padding:16px}#dl h3{font-size:21px;font-weight:400;font-style:italic;margin:18px 0 4px}#dl h3.no{color:var(--gr)}#dl .l button{text-align:left;width:100%;display:flex;justify-content:space-between;gap:10px;align-items:center;border:0;border-top:1px solid var(--line);padding-inline:4px}#dl .l button[aria-current]{color:var(--red);font-weight:700}#dl .hd{display:flex;justify-content:space-between;align-items:center;gap:10px}#dl small{font-size:16px;font-style:italic;white-space:nowrap}
+</style>
+<dialog id="dl" aria-label="Menu des étapes"><div id="dc"></div></dialog>
+<style>
+#kp{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--bg);color:var(--ink);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));border-top:5px double var(--ink)}
+#kp>div{max-width:560px;margin:auto}#kd{min-height:38px;font-size:23px;padding:2px 6px 6px;overflow-x:auto;white-space:nowrap}
+#kk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#kk button{min-height:44px;padding:0;font-size:22px;user-select:none;-webkit-user-select:none}
+#kk .fn{background:var(--soft)}#kk .ac{border:0;border-bottom:1.4px solid var(--ink);font-size:17px;font-style:italic;color:var(--red)}
+</style>
+<div id="kp" hidden role="group" aria-label="Clavier mathématique"><div><div id="kd"></div><div id="kk"></div></div></div>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d'),ov=$('ov');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const sp=h=>h.replace(/ ([?!:;»])/g,'\u00a0$1').replace(/« /g,'«\u00a0').replace(/X = /g,'X\u00a0=\u00a0').replace(/1 000/g,'1\u00a0000').replace(/(case|étape|rangée) (?=[\dIV])/g,'$1\u00a0').replace(/(?:<span class="o">S<\/span>|S(?![\wéà])|S(?=S)){2,}/g,m=>`<span class="w">${m.replace(/<span class="o">S<\/span>|S/g,c=>c==='S'?'<span>S</span>':c)}</span>`);
+const E='<span class="o">S</span>',mot=w=>sp([...w].map(c=>c==='1'?'S':E).join(''));
+const bn=(a,b)=>`<span class="bn"><span>${a}</span><span>${b}</span></span>`;
+const fr=(x,d)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d}),int=x=>x.toLocaleString('fr-FR');
+const bin=(a,b)=>{let r=1;for(let i=1;i<=b;i++)r=r*(a-b+i)/i;return Math.round(r)};
+const STEPS=['Un clou','Deux rangées','Trois rangées','Quatre rangées','La planche déréglée','Votre prévision'];
+const ROM=['I','II','III','IV','V','VI'];
+const CFG=[[1,.5],[2,.5],[3,.5],[4,.5],[4,.7],[4,.7]];
+
+/* t: act (lâcher), mcq, bet, num, tree, fold, peg, form, hist, big */
+const CALC=`</p><div class="calc"><p><strong>À la calculatrice</strong> (touchez votre modèle) :</p>
+<details><summary>Casio Graph 35+E II, 90+E</summary><ol><li>Menu <b>Statistique</b>, puis <b>DIST</b> (F5).</li><li><b>BINOMIAL</b> ou <b>BINM</b> (F5), puis <b>Bpd</b> (F1).</li><li>Data : choisir <b>Variable</b> (F2).</li><li>x : numéro <i>k</i> de la case. Numtrial : 4. p : 0,7.</li><li>Descendre sur <b>Exécuter</b>, puis <b>EXE</b>.</li></ol></details>
+<details><summary>Casio Graph Math+</summary><ol><li>Application <b>Probabilités</b>, puis <b>Distribution binomiale</b>.</li><li>Type : choisir <b>X=</b>. Données : choisir <b>Variable</b>.</li><li>Nb.essai : 4. p : 0,7. x : numéro <i>k</i> de la case.</li><li>Sélectionner <b>Execute</b>, puis valider.</li><li>Pour une autre case, changer seulement x dans l'onglet Résultats.</li></ol></details>
+<details><summary>TI-83 Premium CE</summary><ol><li>Touches <b>2nde</b> puis <b>var</b> (distrib).</li><li>Choisir <b>binomFdp(</b>, puis <b>entrer</b>. Attention : pas binomFRép.</li><li>nbreEssais : 4. p : 0,7. valeur de x : numéro <i>k</i> de la case.</li><li><b>Coller</b>, puis <b>entrer</b>.</li></ol></details>
+<details><summary>NumWorks</summary><ol><li>Application <b>Probabilités</b> (ou Distributions), puis <b>Binomiale</b>.</li><li>n : 4. p : 0,7. Puis <b>Suivant</b>.</li><li>Sélectionner l'image en haut à gauche, valider, puis choisir le calcul avec <b>une seule valeur</b> (X = a).</li><li>Saisir le numéro <i>k</i> de la case : la probabilité s'affiche.</li></ol></details></div><p hidden>`;
+const Q=[
+{s:0,t:'act',need:10,drop:[1,10],h:()=>`Votre planche n'a qu'un clou. Lâchez au moins 10 billes et observez.`,ok:'À chaque bille, le clou tranche : gauche ou droite.'},
+{s:0,t:'mcq',h:()=>`Une bille heurte le clou. Quelle expérience aléatoire réalise-t-on ?`,
+ o:[['Deux épreuves indépendantes, une à gauche et une à droite','Il n\'y a qu\'un seul choc, donc une seule épreuve. Combien a-t-elle d\'issues ?',`il n'y a qu'un seul choc. Gauche et droite sont les deux issues d'une même épreuve, pas deux épreuves.`],['Une épreuve de Bernoulli',1],['Une expérience à trois issues : gauche, milieu, droite','La bille ne peut pas rester sur le clou. Comptez à nouveau les issues.',`le milieu n'est pas une issue, car la bille ne peut pas rester sur le clou.`]],
+ ok:'Il y a exactement deux issues : c\'est une épreuve de Bernoulli.',aide:`Listez tous les trajets possibles après un seul choc : combien y a-t-il d'issues ? Cherchez ensuite, dans le 3. de votre cours, le nom d'une telle expérience.`,a:`Un choc sur un clou est une <b>épreuve de Bernoulli</b> : la bille va à droite (succès S) ou à gauche (échec ${E}).`},
+{s:0,t:'num',v:.5,h:()=>`On appelle succès S l'événement « la bille va à droite ». Le clou est parfaitement symétrique. Quel est le paramètre <i>p</i> ?`,
+ d:v=>v>1?'Une probabilité est comprise entre 0 et 1.':'Le clou est symétrique : la bille n\'a aucune raison de préférer un côté.',ok:'p = 0,5 : droite et gauche sont équiprobables.',aide:`Les deux issues ont la même probabilité, et la somme de leurs probabilités est connue. Traduisez ces deux informations par une équation.`},
+{s:0,t:'num',v:1,h:()=>`Au succès on associe le nombre 1, à l'échec le nombre 0. Quel numéro faut-il écrire sous la case de droite ?`,
+ d:()=>'Une bille dans la case de droite a obtenu un succès. Quel nombre lui associe-t-on ?',ok:'Le numéro de la case est le nombre de succès. Vos cases sont numérotées.',aide:`Demandez-vous d'abord si une bille de la case de droite a obtenu S ou <span class="o">S</span>. Relisez ensuite la convention dans la première phrase de la question.`},
+
+{s:1,t:'bet',o:[['Environ 25',25],['Environ 33',33],['Environ 50',50]],h:()=>`Une deuxième rangée est posée. Il y a maintenant 3 cases. Pariez : sur 100 billes, combien tomberont dans la case 1 ?`},
+{s:1,t:'arb',arb:1,h:()=>`Pari enregistré : environ ${S.bet||'?'} billes. Avant de vérifier, modélisons. Voici l'arbre des deux chocs : écrivez la probabilité sur chaque branche.`,
+ d:()=>'Les valeurs fausses sont effacées. Quel était le paramètre <i>p</i> du clou à l\'étape I ?',ok:'Les deux chocs sont identiques et indépendants : les probabilités sont les mêmes à chaque niveau.',aide:`Deux points à vérifier : le résultat du premier choc change-t-il les probabilités du second ? Et combien vaut la somme des probabilités des branches issues d'un même nœud ?`},
+{s:1,t:'arb',arb:2,h:()=>`On note X le nombre de succès. Au bout de chaque chemin, écrivez la valeur de X, puis la probabilité P du chemin.`,
+ d:()=>'Les valeurs fausses sont effacées. Relisez le chemin depuis la gauche, choc par choc.',ok:'Quatre chemins équiprobables, mais seulement trois valeurs de X.',aide:`Pour X, comptez les S du chemin. Pour P, reprenez la propriété du 2. de votre cours sur la probabilité de deux issues successives indépendantes.`,a:'X compte les succès : <b>le numéro de la case est la valeur de X</b>.'},
+{s:1,t:'num',arb:3,v:.5,h:()=>`À l'aide de l'arbre, calculez P(X = 1).`,
+ d:v=>Math.abs(v-1/3)<.01?'Trois cases, mais elles ne sont pas équiprobables. Raisonnez sur les chemins.':Math.abs(v-.25)<.001?'C\'est la probabilité d\'un seul chemin. Combien mènent à la case 1 ?':'Relisez l\'arbre : quels chemins donnent X = 1 ? Quelle est la probabilité de chacun ?',
+ ok:`P(X = 1) = P(S${E}) + P(${E}S) = 0,25 + 0,25 = 0,5.`,aide:`Repérez dans l'arbre toutes les feuilles où X = 1. L'événement se réalise par l'un ou par l'autre de ces chemins : que fait-on alors de leurs probabilités ?`,a:'Dans l\'arbre, on <b>multiplie</b> les probabilités le long d\'un chemin et on <b>additionne</b> celles des chemins qui conviennent.'},
+{s:1,link:1,t:'act',need:100,drop:[10,100],h:()=>`Vous aviez parié sur environ ${S.bet||'?'} billes dans la case 1, et vous venez de calculer P(X = 1). Lâchez 100 billes : qui avait raison ?`,ok:()=>`Case 1 : ${C[1]} billes sur ${N()}. Votre pari : ${S.bet||'?'}. Votre calcul : 0,5, soit environ 50 billes sur 100.`},
+{s:1,t:'mcq',h:()=>`Pourquoi la case 1 reçoit-elle plus de billes que chacune des deux autres ?`,
+ o:[['Les billes sont attirées vers le centre','À chaque clou, la bille va à gauche ou à droite avec la même probabilité : rien ne l\'attire. Suivez les trajets possibles.',`à chaque clou, gauche et droite ont la même probabilité. Rien ne pousse la bille vers le centre.`],['C\'est un hasard, un autre essai donnerait l\'inverse','Videz et recommencez : la case 1 reste en tête. Il y a donc une raison.',`le hasard fait varier les effectifs, mais P(X = 1) = 0,5 est le double de 0,25. Avec beaucoup de billes, la case 1 reste en tête.`],['Deux chemins y mènent, un seul pour chaque autre case',1]],
+ drop:[10,100],ok:`S${E} et ${E}S arrivent tous deux dans la case 1. Les 3 cases ne sont pas équiprobables, mais les 4 chemins le sont.`,aide:`Refaites l'arbre des deux chocs au brouillon et notez la valeur de X au bout de chaque chemin. Combien de fois trouvez-vous chacune des valeurs 0, 1 et 2 ?`},
+
+{s:2,t:'tree',h:()=>`Avant de poser la troisième rangée, voici l'arbre des 3 chocs. Touchez toutes les feuilles qui correspondent à X = 2.`,
+ d:x=>x<3?'Il en manque : cherchez tous les ordres possibles.':'Chaque feuille choisie doit contenir exactement 2 fois S.',ok:`SS${E}, S${E}S et ${E}SS : trois chemins, un seul résultat, X = 2.`,aide:`Un chemin avec X = 2 contient un seul échec. À quels chocs cet échec peut-il se produire ? À chaque possibilité correspond une feuille.`},
+{s:2,t:'fold',h:()=>`Faites glisser le curseur jusqu'au bout : l'arbre pivote, puis se replie. Regardez où vont vos trois feuilles.`,ok:'L\'arbre est devenu une planche de Galton. Les 8 feuilles tiennent dans 4 cases.'},
+{s:2,t:'mcq',h:()=>`Dans l'arbre replié, quand deux chemins arrivent-ils au même clou ?`,
+ o:[['Quand ils ont le même nombre de succès',1],['Quand leurs succès sont dans le même ordre',`SS${E} et ${E}SS ont des ordres différents et arrivent pourtant au même endroit.`,`SS<span class="o">S</span> et <span class="o">S</span>SS n'ont pas le même ordre, et pourtant ils arrivent dans la même case.`],['Quand ils finissent par la même issue','SSS et <span class="o">SS</span>S finissent tous deux par S. Arrivent-ils dans la même case ?',`SSS et <span class="o">S</span><span class="o">S</span>S finissent tous deux par S, mais arrivent dans les cases 3 et 1.`]],
+ ok:'L\'ordre ne compte plus, seul compte le nombre de succès.',aide:`Écrivez vos trois feuilles l'une sous l'autre : elles ont fini dans la même case. Qu'est-ce qui les distingue ? Qu'ont-elles en commun ?`},
+{s:2,t:'mcq',drop:[1,10,100],h:()=>`La troisième rangée est posée. Les 3 chocs sont identiques et indépendants, avec <i>p</i> = 0,5. Quelle loi suit X ?`,
+ o:[['La loi de Bernoulli de paramètre 3','Le paramètre d\'une loi de Bernoulli est une probabilité, et X prend ici plus de deux valeurs.',`son paramètre est une probabilité, il ne peut pas valoir 3. De plus, X prendrait seulement les valeurs 0 et 1, alors qu'il va ici de 0 à 3.`],['La loi binomiale B(0,5 ; 3)','Vérifiez l\'ordre : on écrit d\'abord le nombre d\'épreuves.',`l'ordre est inversé. Le nombre d'épreuves s'écrit en premier, et il ne peut pas valoir 0,5.`],['La loi binomiale B(3 ; 0,5)',1]],
+ ok:'X compte les succès d\'un schéma de Bernoulli de paramètres n = 3 et p = 0,5.',aide:`Répondez dans l'ordre : quelles valeurs X peut-il prendre ? Combien y a-t-il d'épreuves ? Quelle est la probabilité d'un succès ? Vérifiez enfin la notation au 4. B. de votre cours.`,a:'<i>n</i> rangées de clous forment un <b>schéma de Bernoulli</b> : X suit la loi binomiale B(<i>n</i> ; <i>p</i>).'},
+
+{s:3,t:'trace',h:()=>`Combien de chemins mènent au clou entouré ? Tracez-les un par un avec les boutons Gauche et Droite, puis validez quand vous pensez les avoir tous.`,
+ ok:`Trois chemins : S${E}${E}, ${E}S${E} et ${E}${E}S. On écrira donc 3 sur ce clou.`,aide:`Chaque chemin vers ce clou passe par trois chocs. Combien de fois va-t-on à droite ? Changez ensuite le moment où cela se produit.`},
+{s:3,t:'peg',nc:1,h:()=>`Écrivez ainsi sur chaque clou, puis sur chaque case, le nombre de chemins qui y mènent. Avancez ligne par ligne, du haut vers le bas. Quand vous touchez un clou, les segments par lesquels la bille peut y arriver passent en rouge.`,
+ d:()=>'Les valeurs fausses sont effacées. Par quels clous passe-t-on juste avant d\'arriver à celui-ci ?',ok:'Tous les nombres sont justes. Ce sont les coefficients binomiaux.',aide:`Choisissez un seul clou vide, le plus haut possible. Remontez les segments : juste avant, la bille était forcément sur l'un des deux clous du dessus. Combien de chemins arrivaient à chacun ?`},
+{s:3,t:'mcq',tri:1,h:()=>`Comment obtenir le nombre d'un clou à partir des deux clous situés juste au-dessus ?`,
+ o:[['On les multiplie','Testez sur le 6 : au-dessus, il y a 3 et 3.',`au-dessus du 6, on lit 3 et 3. Or 3 × 3 = 9.`],['On les ajoute',1],['On double le plus grand','Testez sur un 4 : au-dessus, il y a 1 et 3.',`cela marche pour 6 (2 × 3), mais par coïncidence : au-dessus d'un 4, on lit 1 et 3, et 2 × 3 = 6.`]],
+ ok:'Un chemin arrive par l\'un ou par l\'autre : on ajoute. C\'est le triangle de Pascal.',aide:`Écrivez le 6 et les deux nombres placés au-dessus de lui, puis essayez chaque opération proposée. Recommencez avec un 4 : une seule règle marche les deux fois.`},
+{s:3,t:'mcq',tri:2,h:()=>`La case 2, entourée, porte le nombre 6 : on compte 6 chemins ayant 2 succès parmi 4 chocs. Comment note-t-on ce nombre ?`,
+ o:[[bn(2,4),`Relisez la définition au 4. C. de votre cours : quel nombre écrit-on en haut ?`,`les deux nombres sont inversés. On ne peut pas obtenir 4 succès parmi 2 chocs.`],[bn(4,2),1],['4 × 2',`Faites le calcul : trouvez-vous 6 ?`,`4 × 2 = 8, et non 6.`]],
+ ok:`${bn(4,2)} = 6 se lit « 2 parmi 4 » : le nombre de chocs en haut, le nombre de succès en bas.`,aide:`Dans la notation ${bn('n','k')}, <i>n</i> est le nombre total d'épreuves et <i>k</i> le nombre de succès. Repérez ces deux valeurs dans la question.`,a:`${bn('n','k')} est le <b>nombre de chemins</b> qui mènent à la case <i>k</i> après <i>n</i> rangées.`},
+
+{s:4,t:'num',v:.1029,tol:.0011,drop:[10,100],h:()=>`On dérègle la planche : à chaque clou, la bille va maintenant à droite avec la probabilité <i>p</i> = 0,7. Calculez la probabilité du chemin SS${E}S.`,
+ d:v=>Math.abs(v-.343)<.002?'Vous avez oublié l\'échec : lui aussi a une probabilité.':Math.abs(v-2.4)<.01?'Une probabilité ne dépasse pas 1. Pour des épreuves indépendantes, quelle opération fait-on ?':Math.abs(v-.4116)<.003?'C\'est la probabilité de toute la case 3. On demande un seul chemin.':'Les épreuves sont indépendantes. Quelle est la probabilité d\'un échec ?',
+ ok:`P(SS${E}S) = 0,7 × 0,7 × 0,3 × 0,7 = 0,7<sup>3</sup> × 0,3 = 0,1029.`,aide:`Dessinez au brouillon le chemin de l'arbre, avec ses quatre branches, et écrivez la probabilité sur chacune. Que fait-on des probabilités le long d'un chemin ?`},
+{s:4,t:'mcq',drop:[10,100],h:()=>`Et le chemin ${E}SSS, qui mène aussi à la case 3 ?`,
+ o:[['Il est moins probable, car il commence par un échec','L\'ordre des facteurs change-t-il un produit ?',`l'échec apporte un facteur 0,3 quelle que soit sa place : l'ordre ne change pas un produit.`],['Il est plus probable, car il finit par trois succès','Comptez les succès et les échecs de chaque chemin.',`ce chemin compte lui aussi 3 succès et 1 échec. Finir par des succès n'ajoute aucun facteur.`],['Il a la même probabilité',1]],
+ ok:'Mêmes facteurs dans un autre ordre : 3 succès et 1 échec donnent toujours 0,7<sup>3</sup> × 0,3.',aide:`Écrivez les deux produits l'un sous l'autre, sans les calculer. Comparez les facteurs un par un.`},
+{s:4,t:'num',pas:1,v:.4116,tol:.0021,h:()=>`Calculez P(X = 3).`,
+ d:v=>Math.abs(v-.1029)<.002?'C\'est la probabilité d\'un seul chemin. Combien mènent à la case 3 ?':'Avez-vous tenu compte de tous les chemins qui mènent à la case 3 ?',
+ ok:()=>`P(X = 3) = ${bn(4,3)} × 0,7<sup>3</sup> × 0,3 = 4 × 0,1029 = 0,4116.`,aide:`Séparez le problème en deux : combien de chemins mènent à la case 3 (utilisez les nombres écrits sur la planche) ? Quelle est la probabilité de chacun ? Assemblez ensuite, comme pour P(X = 1) à l'étape II.`},
+{s:4,t:'form',pas:1,h:()=>`Généralisez à <i>n</i> rangées et à la case <i>k</i>. Choisissez les deux exposants.`,
+ d:()=>'Un chemin vers la case k contient k succès. Combien contient-il d\'échecs ?',ok:'Vous avez construit la formule de la loi binomiale.',aide:`Testez sur un cas que vous connaissez : 4 rangées, case 3. Quels étaient les exposants de 0,7 et de 0,3 ? Exprimez-les avec <i>n</i> et <i>k</i>.`,a:`P(X = <i>k</i>) = ${bn('n','k')} <i>p</i><sup>k</sup> (1 − <i>p</i>)<sup>n−k</sup> : <b>nombre de chemins × probabilité d'un chemin</b>.`},
+
+{s:5,t:'hist',h:()=>`On va lâcher 1 000 billes, avec <i>n</i> = 4 et <i>p</i> = 0,7. Calculez les probabilités à la calculatrice, puis prévoyez l'effectif de chaque case : tirez les barres ou écrivez les nombres.</p><p><b>Rappel :</b> P(X = 3) = 0,4116.`,
+ ok:'Votre prévision est juste. Il reste à la confronter à la planche.',aide:`Vous connaissez déjà P(X = 3) : commencez par la case 3. Pour les autres, X suit la loi B(4 ; 0,7) : la calculatrice donne directement P(X = <i>k</i>). Il reste à passer d'une probabilité à un effectif sur 1 000 billes, arrondi à l'unité.${CALC}`},
+{s:5,t:'big',h:()=>`Vos prévisions sont les traits rouges. Lâchez les 1 000 billes.`,ok:()=>`Prévu : ${pred.map(int).join(', ')}. Obtenu : ${C.map(int).join(', ')}.`},
+{s:5,t:'mcq',keep:1,h:()=>`Les barres sont proches des traits, mais pas exactement dessus. Pourquoi ?`,
+ o:[['La formule n\'est qu\'une approximation','La formule donne la probabilité exacte. Relancez 1 000 billes : qu\'est-ce qui change ?',`elle donne la probabilité exacte. Ce sont les effectifs obtenus qui varient.`],['Les fréquences varient d\'un essai à l\'autre autour des probabilités',1],['Les billes se gênent en tombant','Dans ce modèle, les billes sont indépendantes. Relancez 1 000 billes : qu\'est-ce qui change ?',`dans ce modèle, chaque bille tombe sans influencer les autres.`]],
+ ok:'Et plus il y a de billes, plus les fréquences ont tendance à se rapprocher des probabilités.',aide:`Relancez deux fois les 1 000 billes et notez l'effectif de la case 3 à chaque essai. Qu'est-ce qui change ? Qu'est-ce qui reste fixe ?`,a:'Sur un grand nombre de billes, <b>la fréquence de la case <i>k</i> est proche de P(X = <i>k</i>)</b>.'},
+];
+const graded=q=>!['act','bet','fold','big'].includes(q.t);
+let S={v:3,i:0,max:0,r:{}},prof=location.hash==='#prof';
+let n=1,p=.5,C=[0,0],balls=[],queue=0,rate=0,acc=0,raf=0,last=0,top_=20,W=0,H=0,grow=1;
+let done=false,miss=0,pred=[0,0,0,0,0],sel=new Set(),fold=0,free=false,exp=true,pasF=false,drag=-1,hl=null,foc=null,tr=[],got=[];
+const KEY='planche-a-debloquer-3';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const cur=()=>free?{t:'free'}:Q[S.i];
+const P=j=>bin(n,j)*p**j*(1-p)**(n-j),N=()=>C.reduce((a,b)=>a+b,0);
+const tall=()=>['tree','fold','peg','trace'].includes(cur().t)||!!cur().arb||!!cur().tri;
+const geo=()=>{const dx=Math.min(W/(n+1.4),130),base=H-34,end=tall()?H*.84:H*.5,top=tall()?H*.12:H*.185;
+  const dy=Math.min((end-top)/n,tall()?999:H*.12),py=end-n*dy,r=Math.min(dx*.24,dy*.27,10);
+  return{dx,base,py,dy,r,pr:n<5?5:Math.max(2,r*.45),bt:H*.56,X:(i,j)=>W/2+(j-i/2)*dx,Y:i=>py+i*dy}};
+const need=()=>{const c=cur();if(c.t==='hist'||c.t==='big'||c.keep)return 500;const t=N();let m=t>60?0:12;for(let j=0;j<=n;j++)m=Math.max(m,C[j]*1.15,free&&exp?t*P(j)*1.15:0);return m};
+const lab=()=>free||S.i>3||(S.i===3&&done);
+
+/* dessin gravé : encre, papier, hachures, rouge */
+let K={};
+const FF=(s,w='')=>`${w} ${s}px 'Old Standard TT',Georgia,serif`;
+function pal(){const c=getComputedStyle(cv),d=devicePixelRatio||1,t=document.createElement('canvas'),z=5;t.width=t.height=Math.round(z*d);const h=t.getContext('2d');h.scale(t.width/z,t.width/z);
+  K={ink:c.color,pap:c.backgroundColor,red:c.caretColor,gr:c.columnRuleColor};
+  h.strokeStyle=K.ink;h.lineWidth=1.15;h.beginPath();for(const o of[-z,0,z]){h.moveTo(o-1,z+1);h.lineTo(o+z+1,-1)}h.stroke();
+  K.ha=g.createPattern(t,'repeat');K.ha.setTransform(new DOMMatrix().scale(z/t.width))}
+const line=(c,w,f)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();f();g.stroke()};
+const disc=(x,y,R,fill,st,w=1.4)=>{g.beginPath();g.arc(x,y,Math.max(0,R),0,7);g.fillStyle=fill;g.fill();if(st){g.strokeStyle=st;g.lineWidth=w;g.stroke()}};
+const txt=(t,x,y,s,c=K.ink,w='')=>{g.font=FF(s,w);g.fillStyle=c;g.fillText(t,x,y)};
+const bille=(x,y,r,c=K.red)=>{disc(x,y,r,c);disc(x-r*.32,y-r*.34,r*.27,K.pap)};
+const clou=(x,y,R)=>{if(R>3.4)line(K.ink,.8,()=>{for(const o of[0,2.4])g.moveTo(x+R*.75-o,y+R*.6+o),g.lineTo(x+R*.75+7-o,y+R*.6+7+o)});disc(x,y,R,K.pap,K.ink,R>3?1.4:1)};
+const cadre=()=>{g.strokeStyle=K.ink;g.lineWidth=2.6;g.strokeRect(1.3,1.3,W-2.6,H-2.6);g.lineWidth=.8;g.strokeRect(5.5,5.5,W-11,H-11)};
+function tremie(fy){const y0=5.5,y1=Math.max(24,Math.min(fy-7,44)),b=W*.4,m=W/2,s=9;
+  g.beginPath();g.moveTo(5.5,y0);g.lineTo(W-5.5,y0);g.lineTo(W-5.5,y0+7);g.lineTo(m+s+4,y1+5);g.lineTo(m+s+4,fy);g.lineTo(m-s-4,fy);g.lineTo(m-s-4,y1+5);g.lineTo(5.5,y0+7);g.closePath();g.fillStyle=K.ha;g.fill();g.strokeStyle=K.ink;g.lineWidth=1.2;g.stroke();
+  g.beginPath();g.moveTo(m-b,y0);g.lineTo(m+b,y0);g.lineTo(m+s,y1);g.lineTo(m+s,fy+1);g.lineTo(m-s,fy+1);g.lineTo(m-s,y1);g.closePath();g.fillStyle=K.pap;g.fill();
+  line(K.ink,1.2,()=>{g.moveTo(m-b,y0);g.lineTo(m-s,y1);g.lineTo(m-s,fy);g.moveTo(m+b,y0);g.lineTo(m+s,y1);g.lineTo(m+s,fy)});
+  const R=4.4,h=y1-y0;for(let q=0;q<4;q++){const y=y1-6-q*8.2;if(y<y0+R+1)break;const w=s+(b-s)*(y1-y)/h-10-q*3,k=Math.min(4+q*3,Math.floor(w/R/1.02));for(let i=0;i<k;i++)bille(m+(i-(k-1)/2)*R*2.06,y,R,K.ink)}}
+function draw(){
+  if(!W)return;if(!K.ink)pal();const c=cur(),{dx,base,py,dy,r,pr,bt,X,Y}=geo(),t=N(),u=(base-bt)/top_;
+  g.clearRect(0,0,W,H);g.textAlign='center';g.textBaseline='middle';g.lineCap='round';g.lineJoin='round';cadre();
+  if(c.t==='tree'||c.t==='fold'){drawTree();return}
+  if(c.arb){drawArb(c.arb);return}
+  if(c.t==='peg'||c.t==='trace'||c.tri){drawPeg(c);return}
+  const fy=Math.max(26,py-dy*.5-r-4);tremie(fy);
+  const pas=(c.pas||(free&&pasF))&&n<=10;
+  for(let i=0;i<n;i++)for(let j=0;j<=i;j++){const z=i===n-1?grow:1;
+    if(pas){const R=Math.min(dx*.42,dy*.42,16);disc(X(i,j),Y(i),R,K.pap,K.ink,1.1);txt(bin(i,j),X(i,j),Y(i)+1,Math.max(10,R*1.25))}
+    else clou(X(i,j),Y(i),pr*z*(1+Math.sin(z*Math.PI)*1.5))}
+  for(let j=0;j<=n;j++){const x=X(n,j),h=C[j]*u,w=dx*.84;
+    if(h>0){g.fillStyle=K.ha;g.fillRect(x-w/2,base-h,w,h);g.strokeStyle=K.ink;g.lineWidth=1.1;g.strokeRect(x-w/2,base-h,w,h);
+      if(u>=5)line(K.ink,1.1,()=>{for(let q=1;q<C[j];q++){g.moveTo(x-w/2,base-q*u);g.lineTo(x+w/2,base-q*u)}})}
+    if(lab())txt(j,x,H-19,Math.min(20,Math.max(12,dx*.55)))}
+  line(K.ink,1.6,()=>{for(let j=0;j<=n+1;j++){const x=X(n,j)-dx/2;g.moveTo(x,bt);g.lineTo(x,base)}g.moveTo(X(n,0)-dx/2,base);g.lineTo(X(n,n)+dx/2,base)});
+  if(c.t==='hist')for(let j=0;j<=n;j++){const x=X(n,j),w=dx*.84,y=base-pred[j]*u;g.globalAlpha=.13;g.fillStyle=K.red;g.fillRect(x-w/2,y,w,base-y);g.globalAlpha=1;
+    line(K.red,2.6,()=>{g.moveTo(x-w/2,y);g.lineTo(x+w/2,y)});disc(x,y,11,K.pap,K.red,1.8);line(K.red,1.6,()=>{for(const q of[-3,3]){g.moveTo(x-5,y+q);g.lineTo(x+5,y+q)}});txt(int(pred[j]),x,y-23,18)}
+  const ref=c.t==='big'||c.keep?j=>pred[j]:free&&exp&&t?j=>t*P(j):null;
+  if(ref){g.lineCap='butt';line(K.red,3.2,()=>{for(let j=0;j<=n;j++){const y=base-ref(j)*u;g.moveTo(X(n,j)-dx*.46,y);g.lineTo(X(n,j)+dx*.46,y)}});g.lineCap='round'}
+  if(dx>24)for(let j=0;j<=n;j++)if(C[j]){const h=C[j]*u,e=ref?ref(j)*u:-99,y=base-(e>h-3&&e<h+20?e:h)-12,s=Math.min(18,dx*.42);
+    g.font=FF(s);g.lineWidth=5;g.strokeStyle=K.pap;g.strokeText(int(C[j]),X(n,j),y);txt(int(C[j]),X(n,j),y,s)}
+  if(!free&&pas)for(let j=0;j<=n;j++){disc(X(n,j),bt+24,16,K.pap,K.ink,1.1);txt(bin(n,j),X(n,j),bt+25,20)}
+  if(!free&&!pas){g.textAlign='left';let s=16;g.font=FF(s,'italic');const m=(X(n-1,0)-pr-20)/g.measureText('rangée 4').width;if(m<1)s*=m;for(let i=0;i<n;i++)txt('rangée '+(i+1),12,Y(i),s,K.gr,'italic');g.textAlign='center'}
+  if(!free&&!pas&&p!==.5){txt('← '+(S.i>Q.findIndex(q=>q.s===4)||done?fr(1-p,1):'?'),W/2-42,Y(0),19,K.red,'700');txt(fr(p,1)+' →',W/2+44,Y(0),19,K.red,'700')}
+  if(hl){const pts=[[W/2,fy]];let j=0;for(let i=0;i<n;i++){pts.push([X(i,j),Y(i)]);j+=hl[i]}pts.push([X(n,j),Y(n)],[X(n,j),base-14]);
+    line(K.red,3.4,()=>pts.forEach((a,q)=>q?g.lineTo(...a):g.moveTo(...a)));disc(X(n,j),base-14,12,K.pap);bille(X(n,j),base-14,10)}
+  for(const b of balls){const i=Math.floor(b.t),f=b.t-i;let x,y;
+    if(i<0){x=W/2;y=py-dy*(1-f*f)}
+    else if(i<n){const a=b.c[i];x=X(i,a)+(b.c[i+1]-a-.5)*dx*f;y=Y(i)+dy*(2*f*f-f)}
+    else{x=X(n,b.c[n]);const z=b.t-n;y=Y(n)+(dy+2*dy*z)*z}
+    b.y=y;bille(x,y-r-(i<n?pr:0),r)}
+}
+/* arbre du cours : racine à gauche, feuilles en colonne, S en haut */
+const LX=[.05,.23,.42,.61],LY=(i,v)=>H*(.02+.96*(1-(2*v+1)/2**(i+1))),ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+const node=(i,v)=>{const{X,Y}=geo();let k=0;for(let a=v;a;a>>=1)k+=a&1;const a=ease(fold*2),e=ease(fold*2-1);
+  const hx=W*LX[i],hy=LY(i,v),vx=W*(2*v+1)/2**(i+1),vy=Y(i);return[(hx*(1-a)+vx*a)*(1-e)+X(i,k)*e,hy*(1-a)+vy*a]};
+const rond=(x,y,ok,R=14,c=K.ink)=>{if(R<8){disc(x,y,R*.7,K.ink);return}disc(x,y,R,K.pap,c,c===K.ink?1.2:2.4);txt('S',x,y+1,19,c);if(!ok)line(c,1.4,()=>{g.moveTo(x-5,y-9.5);g.lineTo(x+5,y-9.5)})};
+function drawTree(){
+  for(const hot of[0,1])line(hot?K.red:K.ink,hot?3.2:1.2,()=>{for(let i=0;i<3;i++)for(let v=0;v<2**i;v++)for(const d of[0,1]){const w=2*v+d;
+      const on=[...sel].some(s=>(s>>(2-i))===w);if(+on!==hot)continue;const a=node(i,v),b=node(i+1,w);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}});
+  const R=fold>.6?7:14;for(let i=0;i<4;i++)for(let v=0;v<2**i;v++){const a=node(i,v),on=i===3&&sel.has(v);
+    if(R<8&&i===3)on?bille(a[0],a[1],10):disc(a[0],a[1],10,K.pap,K.ink);else if(R<8)clou(a[0],a[1],5);else rond(a[0],a[1],v&1,i?R:7,on?K.red:K.ink)}
+  if(R<8)for(const v of sel){const a=node(3,v);bille(a[0],a[1],10)}
+  if(cur().t==='fold'&&fold>.95){const{X,Y}=geo();for(let k=0;k<4;k++)txt('case '+k,X(3,k),Y(3)+30,18,K.ink,'italic')}
+}
+const nb=v=>(v>>1)+(v&1),bx=i=>W*(cur().arb===1?[.07,.46,.86]:[.07,.29,.51])[i],by=(i,v)=>28+(H-44)*(1-(2*v+1)/2**(i+1)),cx=[.69,.875];
+function drawArb(part){
+  line(K.ink,1.2,()=>{for(let i=0;i<2;i++)for(let v=0;v<2**i;v++)for(const d of[0,1]){g.moveTo(bx(i),by(i,v));g.lineTo(bx(i+1),by(i+1,2*v+d))}});
+  for(let i=0;i<3;i++)for(let v=0;v<2**i;v++)rond(bx(i),by(i,v),v&1,i?16:7);
+  if(part>1){for(let i=0;i<2;i++)for(let v=0;v<2**(i+1);v++){const x=(bx(i)+bx(i+1))/2,y=(by(i,v>>1)+by(i+1,v))/2;g.fillStyle=K.pap;g.fillRect(x-15,y-11,30,22);txt('0,5',x,y,19)}
+    txt('X',W*cx[0],20,20,K.red,'italic');txt('P',W*cx[1],20,20,K.red,'italic')}
+  if(part>2)for(let v=0;v<4;v++){txt(nb(v),W*cx[0],by(2,v),21);txt('0,25',W*cx[1],by(2,v),21)}
+}
+/* planche numérotée ou à parcourir */
+function drawPeg(c){const{X,Y}=geo(),seg=(i,j,d)=>{g.moveTo(X(i,j),Y(i));g.lineTo(X(i+1,j+d),Y(i+1))};
+  line(K.ink,1,()=>{for(let i=0;i<n;i++)for(let j=0;j<=i;j++)for(const d of[0,1])seg(i,j,d)});
+  if(c.t==='peg'&&foc&&foc[0]){const[i,j]=foc;line(K.red,5,()=>{if(j>0)seg(i-1,j-1,1);if(j<i)seg(i-1,j,0)})}
+  if(c.t==='trace'){
+    const way=(w,col,lw)=>{let j=0;line(col,lw,()=>w.forEach((d,i)=>{seg(i,j,d);j+=d}));return j};
+    for(const w of got)way(w,K.red,2.2);const j=way(tr,K.red,5);
+    for(let i=0;i<=n;i++)for(let q=0;q<=i;q++)clou(X(i,q),Y(i),5);
+    line(K.red,2.6,()=>{g.moveTo(X(3,1)+16,Y(3));g.arc(X(3,1),Y(3),16,0,7)});bille(X(tr.length,j),Y(tr.length),10);return}
+  if(c.tri){for(let i=0;i<=n;i++)for(let j=0;j<=i;j++){disc(X(i,j),Y(i),17,K.pap,K.ink,1.2);txt(bin(i,j),X(i,j),Y(i)+1,21)}
+    if(c.tri===2)line(K.red,2.6,()=>{g.moveTo(X(n,2)+22,Y(n));g.arc(X(n,2),Y(n),22,0,7)})}
+  for(let j=0;j<=n;j++)txt('case '+j,X(n,j),Y(n)+36,16,K.ink,'italic')}
+function tick(now){
+  raf=0;const dt=Math.max(0,Math.min(.05,(now-last)/1000||.016));last=now;
+  if(grow<1)grow=Math.min(1,grow+dt*1.6);
+  if(queue>0){acc+=dt*rate;while(acc>=1&&queue>0){acc--;queue--;const c=[0];for(let i=0;i<n;i++)c.push(c[i]+(Math.random()<p?1:0));balls.push({t:-1,c})}}
+  const{base,r,bt}=geo(),u=(base-bt)/top_;let hit=false;for(const b of balls)b.t+=dt*4.2;
+  balls=balls.filter(b=>{if(b.t>n&&b.y>=base-C[b.c[n]]*u-r){C[b.c[n]]++;hit=true;return false}return true});
+  const w=need();top_+=(w-top_)*Math.min(1,dt*8);if(Math.abs(w-top_)<w*.002)top_=w;
+  draw();if(hit&&!queue&&!balls.length)settled();
+  if(queue>0||balls.length||top_!==w||grow<1)go();
+}
+function go(){if(!raf)raf=requestAnimationFrame(tick)}
+function wake(){if(!raf)last=performance.now();go()}
+function add(d){if(calm||d>=10000){for(let i=0;i<d;i++){let k=0;for(let j=0;j<n;j++)k+=Math.random()<p;C[k]++}settled()}
+  else{queue+=d;rate=Math.max(5,queue/6);if(!balls.length)acc=1}wake()}
+function clear(){C=Array(n+1).fill(0);balls=[];queue=0;acc=0;top_=need();draw()}
+function settled(){const q=cur();if(done||free)return;
+  if(q.t==='act'){const l=q.need-N();if(l<=0)win();else{const e=$('left');if(e)e.textContent=`Encore ${l} bille${l>1?'s':''}.`}}
+  if(q.t==='big'&&N()>=1000)win()}
+
+function win(){finish('Exact.')}
+function finish(title){
+  const q=cur();if(done)return;done=true;kclose();
+  if(graded(q)&&!(S.i in S.r))S.r[S.i]=miss?(miss>1?0:2):1;
+  const txt=typeof q.ok==='function'?q.ok():q.ok;
+  if(!graded(q))title='C\'est fait.';else if(miss)title=(miss>1?'Exact, avec l\'aide.':'Exact, au deuxième essai.');
+  const ko=q.t==='mcq'?`<p style="margin-bottom:4px"><strong>Pourquoi pas les autres réponses ?</strong></p><ul class="ko">${q.o.filter(o=>o[1]!==1).map(o=>`<li>« ${o[0]} » : ${o[2]}</li>`).join('')}</ul>`:'';
+  fb(`<p><b>${title}</b>${txt}</p>${ko}<button class="main" id="nx">${S.i===Q.length-1?'Voir le bilan':Q[S.i+1].s>q.s?'Ajouter la pièce suivante':'Continuer'}</button>`);
+  $('nx').onclick=next;lock();if(q.t==='trace')$('drop').innerHTML='';if(q.link)link();S.done=S.i;acquis();save();draw();
+}
+function lock(){for(const e of document.querySelectorAll('#q .in button,#q .in input,#q .in select,#ov input,#ov button'))e.disabled=true}
+function fb(h){$('fb').innerHTML=sp(h);if(!(done&&cur().link))$('fb').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})}
+const LINK=`<p id="lt"><strong>Et dans l'arbre ?</strong> Chaque chemin de l'arbre est un trajet sur la planche. Touchez les quatre feuilles pour suivre les trajets.</p><div class="lk"><svg id="ls" viewBox="0 0 170 208" preserveAspectRatio="none" aria-hidden="true"></svg><div id="lb">${[3,2,1,0].map(v=>`<button data-v="${v}" aria-pressed="false">${mot(v.toString(2).padStart(2,'0'))}</button>`).join('')}</div></div>`;
+function link(){
+  const y1=v=>v?52:156,y2=v=>182-52*v,seen=new Set();let fin=0;$('nx').disabled=true;$('drop').innerHTML=`<div class="q lq">${LINK}</div>`;if(innerWidth<760)setTimeout(()=>$('bd').scrollIntoView({block:'start',behavior:calm?'auto':'smooth'}),80);
+  const tree=h=>{let a='',b='';const seg=(x,y,X,Y,on)=>{a+=`<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" stroke="${on?'var(--red)':'currentColor'}" stroke-width="${on?3.5:1.3}"/>`},
+    nd=(x,y,S)=>{b+=`<circle cx="${x}" cy="${y}" r="14" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="18" fill="currentColor">S</text>${S?'':`<path d="M${x-5} ${y-9}h10" stroke="currentColor" stroke-width="1.4"/>`}`};
+    for(const i of[0,1]){seg(8,104,75,y1(i),h>=0&&h>>1===i);nd(75,y1(i),i)}for(let v=0;v<4;v++){seg(75,y1(v>>1),150,y2(v),h===v);nd(150,y2(v),v&1)}$('ls').innerHTML=a+b};
+  tree(-1);$('ls').setAttribute('preserveAspectRatio','xMaxYMid meet');
+  $('lb').onclick=e=>{const B=e.target.closest('button');if(!B)return;const v=+B.dataset.v;seen.add(v);hl=[v>>1,v&1];tree(v);
+    for(const x of $('lb').children)x.setAttribute('aria-pressed',x===B);
+    $('lt').innerHTML=`<strong>${mot(v.toString(2).padStart(2,'0'))}</strong> : ${hl.map(x=>x?'droite':'gauche').join(', puis ')}. La bille arrive dans la case ${nb(v)}, donc X = ${nb(v)}. Ce trajet a pour probabilité 0,5 × 0,5 = 0,25.${seen.size<4?` Encore ${4-seen.size} feuille${seen.size<3?'s':''} à suivre.`:''}`;
+    $('nx').disabled=seen.size<4;draw();if(seen.size===4&&innerWidth<760&&!fin){fin=1;$('lt').insertAdjacentHTML('beforeend',' <strong>Vous pouvez continuer plus bas.</strong>')}};
+}
+/* 1re erreur : une piste. Ensuite : une méthode, jamais la réponse, et autant d'essais que nécessaire. */
+function wrong(msg){miss++;hint(msg)}
+function hint(msg){const q=cur();
+  if(miss<2){fb(`<p><b>Pas encore.</b>${msg}</p><button id="ai">Voir l'aide</button>`);$('ai').onclick=()=>{miss=Math.max(miss,2);hint('')};return}
+  fb(`<p><b>${msg?'Pas encore.':'Aide'}</b>${msg}</p><p class="ai"><b>Méthode</b>${q.aide}</p>${miss>3?'<p>Toujours bloqué ? Montrez votre brouillon à votre voisin ou à votre professeur.</p>':''}`)}
+function next(){S.i++;if(S.i<Q.length)S.max=Math.max(S.max,Q[S.i].s);else S.max=6;S.far=Math.max(S.far||0,S.i);save();show(true);if(innerWidth<760)scrollTo({top:0,behavior:calm?'auto':'smooth'})}
+const NM=['Observer le clou','Nommer l\'expérience','Trouver p','Numéroter les cases','Parier','Compléter l\'arbre','Valeurs de X et probabilités','Calculer P(X = 1)','Vérifier avec 100 billes','Expliquer le résultat','Repérer les feuilles','Replier l\'arbre','Comprendre le regroupement','Reconnaître la loi','Tracer les chemins','Compter tous les chemins','Trouver la règle','Écrire la notation','Probabilité d\'un chemin','Comparer deux chemins','Calculer P(X = 3)','Écrire la formule','Prévoir l\'histogramme','Lâcher 1 000 billes','Expliquer les écarts'];
+const first=s=>Q.findIndex(q=>q.s===s),far=()=>prof?Q.length:S.far;
+function jump(i){S.i=i;save();show();scrollTo({top:0})}
+function goto(s){const f=S.far<Q.length?Q[S.far].s:6;jump(s===f&&(free||Q[S.i].s!==s)?S.far:first(s))}
+function menu(){
+  $('dc').innerHTML=`<div class="hd"><h2 style="margin:0">Menu</h2><button id="dx">Fermer</button></div><p style="margin:8px 0">Touchez une question pour la revoir ou la refaire. Votre progression et votre bilan sont conservés.</p>${S.i<S.far?`<button class="main" data-i="${S.far}" style="width:100%">Reprendre où j'en étais</button>`:''}`
+   +STEPS.map((x,s)=>{const L=Q.map((q,i)=>i).filter(i=>Q[i].s===s&&i<=far());return`<h3 class="${L.length?'':'no'}">Étape ${ROM[s]}. ${x}${L.length?'':' (à débloquer)'}</h3><div class="l">${L.map(i=>`<button data-i="${i}" ${i===S.i?'aria-current="true"':''}>${NM[i]}<small>${i<S.far?({1:'1er essai',2:'2e essai',0:'avec l\'aide'})[S.r[i]]||'fait':i===S.far?'en cours':''}</small></button>`).join('')}</div>`}).join('')
+   +(far()>=Q.length?`<h3>Fin</h3><div class="l"><button data-i="${Q.length}">Bilan et planche libre</button></div>`:'');
+  $('dl').showModal();$('dl').scrollTop=0}
+$('mn').onclick=()=>{kclose();menu()};
+$('dl').onclick=e=>{if(e.target===$('dl')||e.target.id==='dx'){$('dl').close();return}const b=e.target.closest('[data-i]');if(b){$('dl').close();jump(+b.dataset.i)}};
+$('pv').onclick=()=>jump(S.i-1);$('nv').onclick=()=>jump(S.i+1);
+
+/* nombres et calculs : 0,25  1/4  0,7^3×0,3  3 parmi 4 */
+function parse(t){
+  t=t.replace(/\s/g,'').replace(/,/g,'.').replace(/[×*]/g,'*').replace(/[÷:]/g,'/').replace(/−/g,'-').replace(/²/g,'^2').replace(/³/g,'^3');
+  const T=t.match(/\d+\.?\d*|\.\d+|parmi|[-+*/^()%]/g);if(!T||T.join('')!==t)return NaN;let k=0;
+  const atom=()=>{let v;if(T[k]==='('){k++;v=sum();if(T[k++]!==')')return NaN}else v=/^[\d.]/.test(T[k]||'')?+T[k++]:NaN;
+      if(T[k]==='parmi'){k++;const m=atom();v=cur().nc||!Number.isInteger(v)||!Number.isInteger(m)||v<0||v>m?NaN:bin(m,v)}
+      while(T[k]==='%'){k++;v/=100}return v},
+    un=()=>T[k]==='-'?(k++,-un()):pw(),pw=()=>{const a=atom();if(T[k]==='^'){k++;return a**un()}return a},
+    pr=()=>{let a=un();while(T[k]==='*'||T[k]==='/'){const o=T[k++],b=un();a=o==='*'?a*b:a/b}return a},
+    sum=()=>{let a=pr();while(T[k]==='+'||T[k]==='-'){const o=T[k++],b=pr();a=o==='+'?a+b:a-b}return a};
+  const v=sum();return k===T.length&&Number.isFinite(v)?v:NaN}
+
+function show(move){
+  kclose();hl=null;foc=null;tr=[];got=[];free=S.i>=Q.length;done=false;miss=0;ov.innerHTML='';const q=cur();
+  if(free){n=n||4;end();return}
+  const [a,b]=CFG[q.s],chg=a!==n||b!==p;n=a;p=b;balls=[];queue=0;
+  if(chg||!(q.keep||(q.t==='mcq'&&q.s<2)))C=Array(n+1).fill(0);
+  if(chg&&move&&!calm)grow=0;
+  if(q.t==='tree'){sel=new Set();fold=0}
+  if(q.t==='fold'||q.t==='mcq'&&q.s===2){sel=new Set([3,5,6]);fold=0}
+  if(q.t==='hist')pred=[200,200,200,200,200];
+  if(q.t==='big'||q.keep){if(!pred.some(x=>x&&x!==200))pred=[0,1,2,3,4].map(j=>Math.round(1000*P(j)))}
+    $('q').innerHTML=`<p class="st"><i>Étape ${ROM[q.s]}.</i> ${STEPS[q.s]}</p><p>${sp(q.h())}</p><div class="in"></div><div id="fb"></div>`;
+  $('fig').textContent=`Fig. ${S.i+1}. ${q.arb||q.t==='tree'?'L\'arbre pondéré.':q.t==='fold'?'De l\'arbre à la planche.':q.t==='peg'||q.t==='trace'||q.tri?'Le nombre de chemins.':'La planche, '+(n>1?n+' rangées.':'un seul clou.')}`;
+  const I=$('q').querySelector('.in');
+  if(q.t==='mcq'||q.t==='bet'){I.className='in op';I.innerHTML=q.o.map((o,j)=>`<button data-j="${j}">${sp(o[0])}</button>`).join('');
+    I.onclick=e=>{const B=e.target.closest('button');if(!B||done)return;const o=q.o[B.dataset.j];
+      if(q.t==='bet'){S.bet=o[1];S.done=S.i;next();return}
+      if(o[1]===1){win();B.className='good'}else{for(const x of I.children)x.disabled=x===B;wrong(o[1])}}}
+  if(q.t==='num'){I.innerHTML=`<form class="num"><input id="nu" inputmode="text" autocomplete="off" aria-label="Votre réponse" placeholder="Réponse"><button class="main">Valider</button></form>`;
+    I.firstChild.onsubmit=e=>{e.preventDefault();if(done)return;const v=parse($('nu').value);if(Number.isNaN(v)){fb('<p>Écrivez un nombre ou un calcul complet, par exemple 0,25 ou 1/4.</p>');return}
+      Math.abs(v-q.v)<=(q.tol||.0001)?win():wrong(q.d(v))}}
+  if(q.t==='act')I.innerHTML='<p id="left"></p>';
+  if(q.t==='tree'){I.innerHTML='<button class="main">Valider</button>';
+    for(let v=7;v>=0;v--){const B=document.createElement('button');B.dataset.v=v;B.innerHTML=mot(v.toString(2).padStart(3,'0'));B.setAttribute('aria-pressed','false');
+      B.onclick=()=>{sel.has(v)?sel.delete(v):sel.add(v);B.setAttribute('aria-pressed',sel.has(v));draw()};ov.append(B)}
+    I.firstChild.onclick=()=>{const good=[3,5,6],h=good.filter(v=>sel.has(v)).length;
+      if(h===3&&sel.size===3)win();else wrong(q.d(h===sel.size?h:9))}}
+  if(q.t==='fold'){I.innerHTML='<input type="range" id="fo" min="0" max="100" value="0" aria-label="Replier l\'arbre">';
+    $('fo').oninput=e=>{fold=e.target.value/100;draw();if(fold>=.98){fold=1;win()}}}
+  if(q.t==='trace'){I.innerHTML='<p id="tm">Aucun chemin trouvé pour le moment.</p><button class="main">J\'ai tous les chemins</button>';
+    I.lastChild.onclick=()=>{if(!got.length){fb('<p>Tracez d\'abord au moins un chemin.</p>');return}got.length===3?win():wrong('Il manque au moins un chemin. Essayez un premier choc différent, ou changez d\'avis plus tard dans la descente.')}}
+  if(q.t==='peg'){I.innerHTML='<button class="main">Valider</button>';
+    for(let i=0;i<=4;i++)for(let j=0;j<=i;j++){const N=document.createElement('input');N.inputMode='numeric';N.autocomplete='off';N.dataset.i=i;N.dataset.j=j;N.setAttribute('aria-label',`Ligne ${i}, position ${j}`);
+      if(i<2||(i>2&&(j===0||j===i))){N.value=1;N.readOnly=true;N.tabIndex=-1;N.style.opacity=1}N.onfocus=()=>{foc=[i,j];draw()};ov.append(N)}
+    I.firstChild.onclick=()=>{const L=[...ov.children],bad=L.filter(e=>parse(e.value)!==bin(+e.dataset.i,+e.dataset.j));
+      if(L.some(e=>!e.value.trim())){fb('<p>Complétez tous les clous avant de valider.</p>');return}
+      if(!bad.length)win();else{wrong(q.d());bad.forEach(e=>e.value='')}}}
+  if(q.t==='arb'){I.innerHTML='<button class="main">Valider</button>';
+    const put=(v,l,i,k)=>{const e=document.createElement('input');e.inputMode='text';e.autocomplete='off';e.dataset.v=v;e.dataset.i=i;e.dataset.n=k;e.setAttribute('aria-label',l);ov.append(e)};
+    if(q.arb===1)for(const i of[0,1])for(let v=2**(i+1)-1;v>=0;v--)put(.5,`${i?'Second':'Premier'} choc, branche ${v&1?'S':'S barre'}`,i,v);
+    else for(let v=3;v>=0;v--){put(nb(v),`Chemin ${4-v}, valeur de X`,0,v);put(.25,`Chemin ${4-v}, probabilité`,1,v)}
+    I.firstChild.onclick=()=>{const L=[...ov.children];if(L.some(e=>!e.value.trim())){fb('<p>Complétez tout l\'arbre avant de valider. Vous pouvez écrire 0,5 ou 1/2.</p>');return}
+      const bad=L.filter(e=>!(Math.abs(parse(e.value)-e.dataset.v)<=.0001));if(!bad.length)win();else{wrong(q.d());bad.forEach(e=>e.value='')}}}
+  if(q.t==='form'){const o=id=>`<select id="${id}" aria-label="Exposant"><option value="">?</option><option>k</option><option>n</option><option>n − k</option><option>1 − k</option></select>`;
+    I.innerHTML=`<p class="fo">P(X = <i>k</i>) = ${bn('n','k')} × <i>p</i><sup>${o('e1')}</sup> × (1 − <i>p</i>)<sup>${o('e2')}</sup></p><button class="main">Valider</button>`;
+    I.lastChild.onclick=()=>{const x=$('e1').value,y=$('e2').value;if(!x||!y){fb('<p>Choisissez les deux exposants.</p>');return}
+      if(x==='k'&&y==='n − k')win();else wrong(q.d())}}
+  if(q.t==='hist'){I.innerHTML=`<div class="hi">${pred.map((x,j)=>`<label for="h${j}">Case ${j}<input id="h${j}" inputmode="numeric" autocomplete="off" value="${x}"></label>`).join('')}</div><p id="to"></p><button class="main">Valider</button> <button id="ah">Voir l'aide</button>`;
+    $('ah').onclick=()=>{miss=Math.max(miss,2);hint('')};
+    for(let j=0;j<5;j++)$('h'+j).oninput=e=>{const t=e.target.value.trim(),ok=/^\d*([.,]\d*)?$/.test(t),v=+t.replace(',','.')||0,frac=ok&&v>0&&v<1;
+      pred[j]=!ok||frac?old:Math.min(1000,Math.round(v));hsum();draw();
+      if(!ok)$('to').textContent='Écrivez ici un résultat : faites le calcul à la calculatrice.';
+      if(frac)$('to').textContent='Vous écrivez une probabilité. La case attend un effectif sur 1 000 billes.'};for(let j=0;j<5;j++)$('h'+j).onfocus=e=>{old=pred[j];e.target.select()},$('h'+j).onblur=e=>{e.target.value=pred[j]};hsum();
+    I.querySelector('.main').onclick=()=>{const T=[0,1,2,3,4].map(j=>1000*P(j)),hi=[],lo=[];T.forEach((x,j)=>{if(pred[j]-x>12)hi.push(j);if(x-pred[j]>12)lo.push(j)});
+      if(!hi.length&&!lo.length)win();else wrong(`${hi.length?`Trop haut : case${hi.length>1?'s':''} ${hi.join(', ')}. `:''}${lo.length?`Trop bas : case${lo.length>1?'s':''} ${lo.join(', ')}. `:''}`)}}
+  drops();nav();acquis();place();top_=need();if(touch)for(const e of fields())e.inputMode='none';draw();if(grow<1)wake();
+}
+const hsum=()=>{$('to').textContent=`Total : ${int(pred.reduce((a,b)=>a+b,0))} billes sur 1 000 environ`};
+const hin=()=>{for(let j=0;j<5;j++)$('h'+j).value=pred[j];hsum()};
+let tm=0;
+function step(d){if(done||tr.length>2)return;tr=[...tr,d];draw();if(tr.length<3)return;
+  const w=mot(tr.join('')),ok=tr[0]+tr[1]+tr[2]===1,dup=got.some(a=>a.join()===tr.join());if(ok&&!dup)got.push(tr);
+  const l=got.length?` Trouvé${got.length>1?'s':''} : ${got.map(a=>mot(a.join(''))).join(', ')}.`:'';
+  $('tm').innerHTML=(ok?dup?`${w} est déjà tracé.`:`${w} arrive au clou entouré.`:`${w} arrive à un autre clou.`)+l;
+  clearTimeout(tm);tm=setTimeout(()=>{tr=[];if(cur().t==='trace')draw()},900)}
+function drops(){const q=cur();if(q.t==='trace'){$('drop').innerHTML=`<button class="main" data-g="0">← Gauche (${E})</button><button class="main" data-g="1">Droite (S) →</button>`;return}
+  const D=free?[1,10,100,1000,10000]:q.t==='big'||q.keep?[1000]:q.drop||[];
+  $('drop').innerHTML=D.map(d=>`<button class="main" data-d="${d}">${free?int(d):`Lâcher ${int(d)}`}</button>`).join('')+(D.length?'<button data-d="0">Vider</button>':'')}
+$('drop').onclick=e=>{const gd=e.target.closest('[data-g]');if(gd){step(+gd.dataset.g);return}const d=e.target.dataset.d;if(d===undefined)return;const q=cur();if(d==='0'||q.t==='big'||q.keep)clear();if(+d)add(+d)};
+function nav(){S.far=Math.max(S.far||0,S.i);const s=free?6:Q[S.i].s;$('nav').innerHTML=STEPS.map((x,j)=>`<button data-s="${j}" aria-label="Étape ${j+1} : ${x}" ${j===s?'aria-current="step"':''} class="${j<S.max?'ok':''}" ${j<=S.max||prof?'':'disabled'}>${ROM[j]}</button>`).join('');$('sk').hidden=!prof||free;$('pv').disabled=S.i<1;$('nv').disabled=S.i>=far();$('mn').disabled=far()<1}
+$('nav').onclick=e=>{const s=e.target.dataset.s;if(s!==undefined)goto(+s)};
+function acquis(){const m=Q.filter((q,i)=>q.a&&(free||i<S.i||(i===S.i&&done)));$('al').innerHTML=m.map(q=>`<li>${sp(q.a)}</li>`).join('');$('acq').hidden=!m.length}
+function place(){if(!W)return;const q=cur(),{X,Y,dx,dy}=geo();
+  if(q.t==='tree')for(const b of ov.children){const v=+b.dataset.v;b.style.left=W*.84+'px';b.style.top=LY(3,v)+'px';b.style.width=Math.min(110,W*.28)+'px';b.style.minHeight=b.style.height=Math.min(46,H*.12-5)+'px'}
+  if(q.t==='arb')[...ov.children].forEach((e,j)=>{let x,y,w=50;
+    if(q.arb===1){const i=+e.dataset.i,v=+e.dataset.n;x=(bx(i)+bx(i+1))/2;y=(by(i,v>>1)+by(i+1,v))/2}
+    else{x=W*cx[+e.dataset.i];y=by(2,+e.dataset.n);w=58}
+    e.style.left=x+'px';e.style.top=y+'px';e.style.width=w+'px';e.style.height='40px'});
+  if(q.t==='peg')for(const e of ov.children){e.style.left=X(+e.dataset.i,+e.dataset.j)+'px';e.style.top=Y(+e.dataset.i)+'px';e.style.height=Math.min(44,dy-8)+'px'}}
+function end(){
+  const G=Q.map((q,i)=>i).filter(i=>graded(Q[i])),c=v=>G.filter(i=>S.r[i]===v).length,rev=[...new Set(G.filter(i=>S.r[i]===0).map(i=>Q[i].s))];
+  n=4;p=.7;C=Array(5).fill(0);balls=[];queue=0;
+  $('fig').textContent='La planche terminée.';
+  $('q').innerHTML=`<h2>Votre planche est terminée</h2><p>Réussies au premier essai : <b>${c(1)} sur ${G.length}</b>. Au deuxième essai : ${c(2)}. Avec l'aide : ${c(0)}.</p>${rev.length?`<p>À revoir : ${rev.map(s=>`étape ${ROM[s]} (${STEPS[s].toLowerCase()})`).join(', ')}.</p>`:''}
+<p>Elle est maintenant à vous : changez <i>n</i> et <i>p</i>, puis lâchez des billes.</p>
+<div class="set"><label for="n"><span>Rangées <i>n</i></span><output id="no"></output></label><input type="range" id="n" min="1" max="16" value="4"><label for="p"><span>Probabilité <i>p</i> d'aller à droite</span><output id="po"></output></label><input type="range" id="p" min="0.05" max="0.95" step="0.05" value="0.7">
+<label class="ck" style="justify-content:flex-start"><input type="checkbox" id="ex" checked>Effectifs prévus par la formule, en rouge</label><label class="ck" style="justify-content:flex-start"><input type="checkbox" id="pa">Nombre de chemins sur les clous (n ≤ 10)</label></div>`;
+  exp=true;pasF=false;const up=()=>{n=+$('n').value;p=Math.round($('p').value*100)/100;$('no').textContent=n;$('po').textContent=fr(p,2);clear()};
+  $('n').oninput=$('p').oninput=up;$('ex').onchange=e=>{exp=e.target.checked;wake();draw()};$('pa').onchange=e=>{pasF=e.target.checked;draw()};up();drops();nav();acquis();
+}
+let old=0;
+/* tirer les barres */
+const pull=e=>{const{dx,base,bt}=geo(),u=(base-bt)/500;pred[drag]=Math.max(0,Math.min(500,Math.round((base-e.offsetY)/u/5)*5));hin();draw()};
+cv.onpointerdown=e=>{if(cur().t!=='hist'||done)return;const j=Math.round((e.offsetX-W/2)/geo().dx+n/2);if(j<0||j>n||e.offsetY<geo().bt-20)return;drag=j;cv.setPointerCapture(e.pointerId);pull(e)};
+cv.onpointermove=e=>{if(drag>=0)pull(e)};cv.onpointerup=cv.onpointercancel=()=>{drag=-1};
+cv.addEventListener('touchstart',e=>{if(cur().t==='hist'&&!done&&e.touches[0].clientY-cv.getBoundingClientRect().top>geo().bt-20)e.preventDefault()},{passive:false});
+/* clavier mathématique, sur écran tactile */
+const touch=matchMedia('(any-pointer:coarse)').matches;let F=null;
+const esc=t=>t.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const joli=t=>esc(t).replace(/(\d+)\s*parmi\s*(\d+)/g,(m,a,b)=>bn(b,a)).replace(/\^(\([^)]*\)?|\d+)/g,'<sup>$1</sup>').replace(/\^$/,'<sup>□</sup>').replace(/([×+−])/g,' $1 ');
+const fields=()=>[...document.querySelectorAll('#q .in input,#ov input')].filter(e=>e.type!=='range'&&!e.readOnly&&!e.disabled);
+const kd=()=>{if(F)$('kd').innerHTML=joli(F.value)||`<span style="opacity:.7">${esc(F.getAttribute('aria-label')||F.labels?.[0]?.textContent.trim()||'Votre réponse')}</span>`};
+function kclose(){F=null;$('kp').hidden=true;document.body.style.paddingBottom=''}
+document.addEventListener('focusin',e=>{if(!touch||!fields().includes(e.target))return;F=e.target;
+  const K=[['7'],['8'],['9'],['(',1],[')',1],['4'],['5'],['6'],['×',1],['/',1],['1'],['2'],['3'],['+',1],['−',1],['0'],[','],['^',1,'x<sup>n</sup>','exposant'],cur().nc?['%',1]:[' parmi ',1,'<span style="font-size:17px">parmi</span>'],['del',1,'⌫','effacer'],['L',2,'◀','curseur à gauche'],['R',2,'▶','curseur à droite'],['next',2,'Suivant'],['ok',2,'Valider'],['x',2,'Fermer']];
+  $('kk').innerHTML=K.map(k=>`<button type="button" data-k="${k[0]}" class="${['','fn','ac'][k[1]||0]}" ${k[3]?`aria-label="${k[3]}"`:''} ${k[0]==='next'&&fields().length<2||cur().t==='hist'&&k[1]===1&&k[0]!=='del'?'disabled':''}>${k[2]||k[0]}</button>`).join('');
+  $('kp').hidden=false;kd();const h=$('kp').offsetHeight;document.body.style.paddingBottom=h+'px';
+  requestAnimationFrame(()=>{const b=e.target.getBoundingClientRect(),o=b.bottom+16-(innerHeight-h);if(o>0)scrollBy(0,o);else if(b.top<8)scrollBy(0,b.top-24)})});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(F&&document.activeElement!==F)kclose()},0));
+document.addEventListener('input',e=>{if(e.target===F)kd()});
+$('kp').onpointerdown=$('kp').onmousedown=e=>e.preventDefault();
+$('kk').onclick=e=>{const B=e.target.closest('button');if(!B||!F)return;const k=B.dataset.k,f=F;let a=f.selectionStart??f.value.length,b=f.selectionEnd??a;
+  if(k==='x'){f.blur();kclose();return}
+  if(k==='ok'){f.blur();kclose();$('q').querySelector('.in button.main')?.click();return}
+  if(k==='next'){const L=fields(),i=L.indexOf(f),R=[...L.slice(i+1),...L.slice(0,i)];(R.find(x=>!x.value.trim())||R[0]).focus();return}
+  if(k==='L'||k==='R'){const c=Math.max(0,Math.min(f.value.length,a+(k==='L'?-1:1)));f.setSelectionRange(c,c);return}
+  if(k==='del'){if(a===b){const w=/ parmi $/.exec(f.value.slice(0,a));a=Math.max(0,a-(w?7:1))}f.setRangeText('',a,b,'end')}else f.setRangeText(k,a,b,'end');
+  f.dispatchEvent(new Event('input',{bubbles:true}))};
+let sure=0;$('re').onclick=()=>{if(!sure){$('re').textContent='Confirmer : tout effacer';sure=setTimeout(()=>{sure=0;$('re').textContent='Tout recommencer'},4000);return}
+  clearTimeout(sure);sure=0;$('re').textContent='Tout recommencer';S={v:3,i:0,max:0,r:{}};save();show()};
+$('sk').onclick=()=>next();
+let taps=0,tt=0;$('ti').onclick=()=>{clearTimeout(tt);tt=setTimeout(()=>taps=0,1500);if(++taps>=5){taps=0;prof=!prof;nav()}};
+function start(d){
+  if(!d||d.v!==3)try{d=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(d&&d.v===3&&d.r&&Number.isInteger(d.i)&&d.i>=0&&d.i<=Q.length){S=d;if(!(S.far>=S.i))S.far=Math.max(S.i,S.max>5?Q.length:Q.findIndex(q=>q.s===S.max))}
+  show();const ro=new ResizeObserver(()=>{const r=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);pal();place();draw()});ro.observe(cv);const repaint=()=>{pal();draw()};matchMedia('(prefers-color-scheme:dark)').addEventListener('change',repaint);const mo=new MutationObserver(repaint);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  document.fonts?.ready.then(draw);
+}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
