@@ -30,6 +30,7 @@ input[type=range]{padding:0;border:0;background:none;width:100%;accent-color:var
 @media(max-width:759px){.top{justify-content:center}h1{width:100%;text-align:center}#nav{width:100%}}
 .app{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 @media(min-width:760px){.app{grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:32px}}
+#ti{touch-action:manipulation}#pm{max-width:none;margin:-6px 0 14px;text-align:center;font-style:italic;color:var(--red)}
 #bd{position:relative;margin:0 8px 8px 0}
 #bd::before,#bd::after{content:'';position:absolute;opacity:.8}
 #bd::before{left:100%;top:8px;bottom:-8px;width:8px;background:repeating-linear-gradient(var(--ink) 0 1px,transparent 1px 3px)}
@@ -44,6 +45,7 @@ input[type=range]{padding:0;border:0;background:none;width:100%;accent-color:var
 #drop{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#drop button{flex:1 1 auto;padding-inline:8px}
 </style>
 <div class="top"><h1 id="ti">La planche à débloquer</h1><div id="nav" role="group" aria-label="Étapes"></div></div>
+<p id="pm" hidden>Mode professeur : toutes les étapes sont ouvertes. Touchez 5 fois le titre pour revenir au mode élève.</p>
 <div class="app">
 <div><div id="bd"><canvas id="cv" role="img" aria-label="Planche à clous en construction"></canvas><div id="ov"></div></div><p id="fig"></p><div id="drop"></div></div>
 <style>
@@ -187,7 +189,7 @@ let S={v:3,i:0,max:0,r:{}},prof=location.hash==='#prof';
 let n=1,p=.5,C=[0,0],balls=[],queue=0,rate=0,acc=0,raf=0,last=0,top_=20,W=0,H=0,grow=1;
 let done=false,miss=0,pred=[0,0,0,0,0],sel=new Set(),fold=0,free=false,exp=true,pasF=false,drag=-1,hl=null,foc=null,tr=[],got=[];
 const KEY='planche-a-debloquer-3';
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const save=()=>{if(prof)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const cur=()=>free?{t:'free'}:Q[S.i];
 const P=j=>bin(n,j)*p**j*(1-p)**(n-j),N=()=>C.reduce((a,b)=>a+b,0);
 const tall=()=>['tree','fold','peg','trace'].includes(cur().t)||!!cur().arb||!!cur().tri;
@@ -423,7 +425,7 @@ function drops(){const q=cur();if(q.t==='trace'){$('drop').innerHTML=`<button cl
   const D=free?[1,10,100,1000,10000]:q.t==='big'||q.keep?[1000]:q.drop||[];
   $('drop').innerHTML=D.map(d=>`<button class="main" data-d="${d}">${free?int(d):`Lâcher ${int(d)}`}</button>`).join('')+(D.length?'<button data-d="0">Vider</button>':'')}
 $('drop').onclick=e=>{const gd=e.target.closest('[data-g]');if(gd){step(+gd.dataset.g);return}const d=e.target.dataset.d;if(d===undefined)return;const q=cur();if(d==='0'||q.t==='big'||q.keep)clear();if(+d)add(+d)};
-function nav(){S.far=Math.max(S.far||0,S.i);const s=free?6:Q[S.i].s;$('nav').innerHTML=STEPS.map((x,j)=>`<button data-s="${j}" aria-label="Étape ${j+1} : ${x}" ${j===s?'aria-current="step"':''} class="${j<S.max?'ok':''}" ${j<=S.max||prof?'':'disabled'}>${ROM[j]}</button>`).join('');$('sk').hidden=!prof||free;$('pv').disabled=S.i<1;$('nv').disabled=S.i>=far();$('mn').disabled=far()<1}
+function nav(){S.far=Math.max(S.far||0,S.i);const s=free?6:Q[S.i].s;$('nav').innerHTML=STEPS.map((x,j)=>`<button data-s="${j}" aria-label="Étape ${j+1} : ${x}" ${j===s?'aria-current="step"':''} class="${j<S.max?'ok':''}" ${j<=S.max||prof?'':'disabled'}>${ROM[j]}</button>`).join('');$('sk').hidden=!prof||free;$('pv').disabled=S.i<1;$('nv').hidden=far()<Q.length||S.i>=Q.length;$('mn').disabled=far()<1}
 $('nav').onclick=e=>{const s=e.target.dataset.s;if(s!==undefined)goto(+s)};
 function acquis(){const m=Q.filter((q,i)=>q.a&&(free||i<S.i||(i===S.i&&done)));$('al').innerHTML=m.map(q=>`<li>${sp(q.a)}</li>`).join('');$('acq').hidden=!m.length}
 function place(){if(!W)return;const q=cur(),{X,Y,dx,dy}=geo();
@@ -475,14 +477,17 @@ $('kk').onclick=e=>{const B=e.target.closest('button');if(!B||!F)return;const k=
 let sure=0;$('re').onclick=()=>{if(!sure){$('re').textContent='Confirmer : tout effacer';sure=setTimeout(()=>{sure=0;$('re').textContent='Tout recommencer'},4000);return}
   clearTimeout(sure);sure=0;$('re').textContent='Tout recommencer';S={v:3,i:0,max:0,r:{}};save();show()};
 $('sk').onclick=()=>next();
-let taps=0,tt=0;$('ti').onclick=()=>{clearTimeout(tt);tt=setTimeout(()=>taps=0,1500);if(++taps>=5){taps=0;prof=!prof;nav()}};
+/* le mode professeur ne touche pas à la progression de l'élève */
+let eleve=null;
+function mode(){if(prof){prof=false;S=JSON.parse(eleve);save();show()}else{eleve=JSON.stringify(S);prof=true;nav()}$('pm').hidden=!prof}
+let taps=0,tt=0;$('ti').onclick=()=>{clearTimeout(tt);tt=setTimeout(()=>taps=0,1500);if(++taps>=5){taps=0;mode()}};
 function start(d){
   if(!d||d.v!==3)try{d=JSON.parse(localStorage.getItem(KEY))}catch{}
   if(d&&d.v===3&&d.r&&Number.isInteger(d.i)&&d.i>=0&&d.i<=Q.length){S=d;if(!(S.far>=S.i))S.far=Math.max(S.i,S.max>5?Q.length:Q.findIndex(q=>q.s===S.max))}
-  show();const ro=new ResizeObserver(()=>{const r=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);pal();place();draw()});ro.observe(cv);const repaint=()=>{pal();draw()};matchMedia('(prefers-color-scheme:dark)').addEventListener('change',repaint);const mo=new MutationObserver(repaint);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  if(prof){prof=false;mode()}show();const ro=new ResizeObserver(()=>{const r=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);pal();place();draw()});ro.observe(cv);const repaint=()=>{pal();draw()};matchMedia('(prefers-color-scheme:dark)').addEventListener('change',repaint);const mo=new MutationObserver(repaint);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   Promise.all(['','700 ','italic '].map(w=>document.fonts?.load(w+"16px 'Old Standard TT'"))).then(draw);
 }
-const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>prof&&eleve?JSON.parse(eleve):S);
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script></body></html>
