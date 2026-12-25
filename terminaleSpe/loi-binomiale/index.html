@@ -45,7 +45,7 @@ input[type=range]{padding:0;border:0;background:none;width:100%;accent-color:var
 </style>
 <div class="top"><h1 id="ti">La planche à débloquer</h1><div id="nav" role="group" aria-label="Étapes"></div></div>
 <div class="app">
-<div><div id="bd"><canvas id="cv" role="img" aria-label="Planche de Galton en construction"></canvas><div id="ov"></div></div><p id="fig"></p><div id="drop"></div></div>
+<div><div id="bd"><canvas id="cv" role="img" aria-label="Planche à clous en construction"></canvas><div id="ov"></div></div><p id="fig"></p><div id="drop"></div></div>
 <style>
 .st{font-size:23px;line-height:1.2;margin-bottom:8px}.st i{color:var(--red)}
 .op{display:grid;gap:8px}.op button{text-align:left;width:100%}.op .good{background:var(--ink);color:var(--bg);opacity:1}
@@ -61,6 +61,8 @@ sup{line-height:0}
 .lk{display:flex;gap:6px;align-items:stretch;height:208px;margin-bottom:10px}.lk svg{flex:1 1 0;height:208px;width:0}.lk div{display:grid;grid-template-rows:repeat(4,1fr);gap:6px;flex:0 0 96px}.lk button{padding:0;min-height:0}.lk button[aria-pressed=true]{border:2px solid var(--red);color:var(--red);font-weight:700}
 .hi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:10px}
 .hi label{font-size:17px;font-style:italic;text-align:center}.hi input{width:100%;padding:0 2px;text-align:center}
+#his{margin-top:22px;border:4px double var(--ink);padding:14px 16px 4px}#his h2{font-style:italic;color:var(--red)}#his h2+p::first-letter{float:left;font-size:58px;line-height:.82;padding:4px 7px 0 0;color:var(--red)}
+.pri{border:1px solid var(--ink);padding:12px 14px 2px;margin-bottom:14px}.pri p{margin-bottom:10px}.pri b{font-weight:400;font-style:italic;color:var(--red)}
 #mv{flex-wrap:nowrap}#mv button{flex:1 1 auto;padding-inline:8px;border-color:var(--ink)}#acq{margin-top:22px;border-top:4px double var(--ink);padding-top:12px}#acq ul{margin:0;padding-left:22px;list-style:'§ '}#acq li{margin-bottom:8px}
 .set label{display:flex;justify-content:space-between}.set output{font-weight:800}
 .ck{display:flex;align-items:center;gap:10px;min-height:46px}.ck input{width:22px;height:22px;min-height:0;accent-color:var(--btn)}
@@ -69,6 +71,10 @@ sup{line-height:0}
 </style>
 <div><section class="q" id="q" aria-live="polite"></section>
 <div class="low" id="mv"><button id="pv" aria-label="Question précédente">◀ Précédente</button><button id="mn">Menu</button><button id="nv" aria-label="Question suivante">Suivante ▶</button></div>
+<section id="his" hidden><h2>Un peu d'histoire</h2>
+<p>La machine que vous venez de reconstruire s'appelle une <b>planche de Galton</b>. Le savant anglais Francis Galton (1822‑1911), cousin de Charles Darwin, la fit fabriquer à Londres en 1873.</p>
+<p>De petits plombs y tombaient entre des clous disposés en quinconce, comme les points du cinq sur un dé. D'où le nom qu'il lui donna : <i>quincunx</i>. Il voulait montrer que le hasard, répété un grand nombre de fois, finit par dessiner une forme régulière. Il la décrit en 1889 dans son livre <i>Natural Inheritance</i>.</p>
+<p><b>La part d'ombre.</b> Galton a aussi fondé l'eugénisme, mot qu'il inventa en 1883 : l'idée d'« améliorer » l'espèce humaine en choisissant qui doit avoir des enfants. Elle a servi à justifier des stérilisations forcées dans de nombreux pays. En 2020, l'University College de Londres a retiré son nom de ses bâtiments.</p></section>
 <section id="acq"><h2>À retenir</h2><ul id="al"></ul></section>
 <div class="low"><button id="re">Tout recommencer</button><button id="sk" hidden>Passer (professeur)</button></div></div>
 </div></main>
@@ -110,8 +116,11 @@ const CALC=`</p><div class="calc"><p><strong>À la calculatrice</strong> (touche
 <details><summary>Casio Graph Math+</summary><ol><li>Application <b>Probabilités</b>, puis <b>Distribution binomiale</b>.</li><li>Type : choisir <b>X=</b>. Données : choisir <b>Variable</b>.</li><li>Nb.essai : 4. p : 0,7. x : numéro <i>k</i> de la case.</li><li>Sélectionner <b>Execute</b>, puis valider.</li><li>Pour une autre case, changer seulement x dans l'onglet Résultats.</li></ol></details>
 <details><summary>TI-83 Premium CE</summary><ol><li>Touches <b>2nde</b> puis <b>var</b> (distrib).</li><li>Choisir <b>binomFdp(</b>, puis <b>entrer</b>. Attention : pas binomFRép.</li><li>nbreEssais : 4. p : 0,7. valeur de x : numéro <i>k</i> de la case.</li><li><b>Coller</b>, puis <b>entrer</b>.</li></ol></details>
 <details><summary>NumWorks</summary><ol><li>Application <b>Probabilités</b> (ou Distributions), puis <b>Binomiale</b>.</li><li>n : 4. p : 0,7. Puis <b>Suivant</b>.</li><li>Sélectionner l'image en haut à gauche, valider, puis choisir le calcul avec <b>une seule valeur</b> (X = a).</li><li>Saisir le numéro <i>k</i> de la case : la probabilité s'affiche.</li></ol></details></div><p hidden>`;
+const INTRO=`<div class="pri"><p><b>Le principe.</b> Des billes tombent une par une du réservoir. Elles heurtent des clous, et à chaque choc le hasard décide de la suite de leur chute. Elles finissent dans les cases du bas.</p>
+<p><b>Votre mission.</b> Construire cette planche pièce par pièce : chaque étape réussie en ajoute une. À la fin, vous saurez prévoir combien de billes tomberont dans chaque case, avant même de les lâcher.</p>
+<p><b>En cas d'erreur.</b> Vous recevez une piste, puis une méthode. Vous pouvez réessayer autant de fois que nécessaire.</p></div>`;
 const Q=[
-{s:0,t:'act',need:10,drop:[1,10],h:()=>`Votre planche n'a qu'un clou. Lâchez au moins 10 billes et observez.`,ok:'À chaque bille, le clou tranche : gauche ou droite.'},
+{s:0,t:'act',need:10,drop:[1,10],h:()=>`Pour commencer, votre planche n'a qu'un clou. Lâchez au moins 10 billes et observez.`,ok:'À chaque bille, le clou tranche : gauche ou droite.'},
 {s:0,t:'mcq',h:()=>`Une bille heurte le clou. Quelle expérience aléatoire réalise-t-on ?`,
  o:[['Deux épreuves indépendantes, une à gauche et une à droite','Il n\'y a qu\'un seul choc, donc une seule épreuve. Combien a-t-elle d\'issues ?',`il n'y a qu'un seul choc. Gauche et droite sont les deux issues d'une même épreuve, pas deux épreuves.`],['Une épreuve de Bernoulli',1],['Une expérience à trois issues : gauche, milieu, droite','La bille ne peut pas rester sur le clou. Comptez à nouveau les issues.',`le milieu n'est pas une issue, car la bille ne peut pas rester sur le clou.`]],
  ok:'Il y a exactement deux issues : c\'est une épreuve de Bernoulli.',aide:`Listez tous les trajets possibles après un seul choc : combien y a-t-il d'issues ? Cherchez ensuite, dans le 3. de votre cours, le nom d'une telle expérience.`,a:`Un choc sur un clou est une <b>épreuve de Bernoulli</b> : la bille va à droite (succès S) ou à gauche (échec ${E}).`},
@@ -135,7 +144,7 @@ const Q=[
 
 {s:2,t:'tree',h:()=>`Avant de poser la troisième rangée, voici l'arbre des 3 chocs. Touchez toutes les feuilles qui correspondent à X = 2.`,
  d:x=>x<3?'Il en manque : cherchez tous les ordres possibles.':'Chaque feuille choisie doit contenir exactement 2 fois S.',ok:`SS${E}, S${E}S et ${E}SS : trois chemins, un seul résultat, X = 2.`,aide:`Un chemin avec X = 2 contient un seul échec. À quels chocs cet échec peut-il se produire ? À chaque possibilité correspond une feuille.`},
-{s:2,t:'fold',h:()=>`Faites glisser le curseur jusqu'au bout : l'arbre pivote, puis se replie. Regardez où vont vos trois feuilles.`,ok:'L\'arbre est devenu une planche de Galton. Les 8 feuilles tiennent dans 4 cases.'},
+{s:2,t:'fold',h:()=>`Faites glisser le curseur jusqu'au bout : l'arbre pivote, puis se replie. Regardez où vont vos trois feuilles.`,ok:'L\'arbre est devenu votre planche. Les 8 feuilles tiennent dans 4 cases.'},
 {s:2,t:'mcq',h:()=>`Dans l'arbre replié, quand deux chemins arrivent-ils au même clou ?`,
  o:[['Quand ils ont le même nombre de succès',1],['Quand leurs succès sont dans le même ordre',`SS${E} et ${E}SS ont des ordres différents et arrivent pourtant au même endroit.`,`SS<span class="o">S</span> et <span class="o">S</span>SS n'ont pas le même ordre, et pourtant ils arrivent dans la même case.`],['Quand ils finissent par la même issue','SSS et <span class="o">SS</span>S finissent tous deux par S. Arrivent-ils dans la même case ?',`SSS et <span class="o">S</span><span class="o">S</span>S finissent tous deux par S, mais arrivent dans les cases 3 et 1.`]],
  ok:'L\'ordre ne compte plus, seul compte le nombre de succès.',aide:`Écrivez vos trois feuilles l'une sous l'autre : elles ont fini dans la même case. Qu'est-ce qui les distingue ? Qu'ont-elles en commun ?`},
@@ -347,7 +356,7 @@ function parse(t){
   const v=sum();return k===T.length&&Number.isFinite(v)?v:NaN}
 
 function show(move){
-  kclose();hl=null;foc=null;tr=[];got=[];free=S.i>=Q.length;done=false;miss=0;ov.innerHTML='';const q=cur();
+  kclose();hl=null;foc=null;tr=[];got=[];free=S.i>=Q.length;$('ti').textContent=free?'La planche de Galton':'La planche à débloquer';$('his').hidden=!free;done=false;miss=0;ov.innerHTML='';const q=cur();
   if(free){n=n||4;end();return}
   const [a,b]=CFG[q.s],chg=a!==n||b!==p;n=a;p=b;balls=[];queue=0;
   if(chg||!(q.keep||(q.t==='mcq'&&q.s<2)))C=Array(n+1).fill(0);
@@ -356,7 +365,7 @@ function show(move){
   if(q.t==='fold'||q.t==='mcq'&&q.s===2){sel=new Set([3,5,6]);fold=0}
   if(q.t==='hist')pred=[200,200,200,200,200];
   if(q.t==='big'||q.keep){if(!pred.some(x=>x&&x!==200))pred=[0,1,2,3,4].map(j=>Math.round(1000*P(j)))}
-    $('q').innerHTML=`<p class="st"><i>Étape ${ROM[q.s]}.</i> ${STEPS[q.s]}</p><p>${sp(q.h())}</p><div class="in"></div><div id="fb"></div>`;
+    $('q').innerHTML=`<p class="st"><i>Étape ${ROM[q.s]}.</i> ${STEPS[q.s]}</p>${S.i?'':sp(INTRO)}<p>${sp(q.h())}</p><div class="in"></div><div id="fb"></div>`;
   $('fig').textContent=`Fig. ${S.i+1}. ${q.arb||q.t==='tree'?'L\'arbre pondéré.':q.t==='fold'?'De l\'arbre à la planche.':q.t==='peg'||q.t==='trace'||q.tri?'Le nombre de chemins.':'La planche, '+(n>1?n+' rangées.':'un seul clou.')}`;
   const I=$('q').querySelector('.in');
   if(q.t==='mcq'||q.t==='bet'){I.className='in op';I.innerHTML=q.o.map((o,j)=>`<button data-j="${j}">${sp(o[0])}</button>`).join('');
@@ -427,11 +436,11 @@ function place(){if(!W)return;const q=cur(),{X,Y,dx,dy}=geo();
 function end(){
   const G=Q.map((q,i)=>i).filter(i=>graded(Q[i])),c=v=>G.filter(i=>S.r[i]===v).length,rev=[...new Set(G.filter(i=>S.r[i]===0).map(i=>Q[i].s))];
   n=4;p=.7;C=Array(5).fill(0);balls=[];queue=0;
-  $('fig').textContent='La planche terminée.';
-  $('q').innerHTML=`<h2>Votre planche est terminée</h2><p>Réussies au premier essai : <b>${c(1)} sur ${G.length}</b>. Au deuxième essai : ${c(2)}. Avec l'aide : ${c(0)}.</p>${rev.length?`<p>À revoir : ${rev.map(s=>`étape ${ROM[s]} (${STEPS[s].toLowerCase()})`).join(', ')}.</p>`:''}
+  $('fig').textContent='La planche de Galton.';
+  $('q').innerHTML=`<h2>Vous avez construit une planche de Galton</h2><p>Réussies au premier essai : <b>${c(1)} sur ${G.length}</b>. Au deuxième essai : ${c(2)}. Avec l'aide : ${c(0)}.</p>${rev.length?`<p>À revoir : ${rev.map(s=>`étape ${ROM[s]} (${STEPS[s].toLowerCase()})`).join(', ')}.</p>`:''}
 <p>Elle est maintenant à vous : changez <i>n</i> et <i>p</i>, puis lâchez des billes.</p>
 <div class="set"><label for="n"><span>Rangées <i>n</i></span><output id="no"></output></label><input type="range" id="n" min="1" max="16" value="4"><label for="p"><span>Probabilité <i>p</i> d'aller à droite</span><output id="po"></output></label><input type="range" id="p" min="0.05" max="0.95" step="0.05" value="0.7">
-<label class="ck" style="justify-content:flex-start"><input type="checkbox" id="ex" checked>Effectifs prévus par la formule, en rouge</label><label class="ck" style="justify-content:flex-start"><input type="checkbox" id="pa">Nombre de chemins sur les clous (n ≤ 10)</label></div>`;
+<label class="ck" style="justify-content:flex-start"><input type="checkbox" id="ex" checked>Effectifs prévus par la formule, en rouge</label><label class="ck" style="justify-content:flex-start"><input type="checkbox" id="pa">Nombre de chemins sur les clous (<i>n</i> ≤ 10)</label></div>`;
   exp=true;pasF=false;const up=()=>{n=+$('n').value;p=Math.round($('p').value*100)/100;$('no').textContent=n;$('po').textContent=fr(p,2);clear()};
   $('n').oninput=$('p').oninput=up;$('ex').onchange=e=>{exp=e.target.checked;wake();draw()};$('pa').onchange=e=>{pasF=e.target.checked;draw()};up();drops();nav();acquis();
 }
