@@ -20,7 +20,8 @@ select{border:1.4px solid var(--ink)}::placeholder{color:var(--gr);font-style:it
 input[type=range]{padding:0;border:0;background:none;width:100%;accent-color:var(--red);display:block}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px}
 [hidden]{display:none!important}
-.o{text-decoration:overline;text-decoration-thickness:1.5px}
+.o{display:inline-block;position:relative;line-height:1}.o::before{content:'';position:absolute;left:0;right:0;top:-.03em;border-top:max(1.8px,.09em) solid}
+.br{display:block;height:7px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><main>
 <style>
@@ -87,10 +88,11 @@ sup{line-height:0}
 <dialog id="dl" aria-label="Menu des étapes"><div id="dc"></div></dialog>
 <style>
 #kp{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--bg);color:var(--ink);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));border-top:5px double var(--ink)}
+@media(min-width:760px){#kp{left:auto;right:max(16px,3vw);width:min(430px,46vw);border:5px double var(--ink);border-bottom:0}}
 #kp>div{max-width:560px;margin:auto}#kd{min-height:38px;font-size:23px;padding:2px 6px 6px;overflow-x:auto;white-space:nowrap}
 #kk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 #kk button{min-height:44px;padding:0;font-size:22px;user-select:none;-webkit-user-select:none}
-#kk .fn{background:var(--soft)}#kk .ac{border:0;border-bottom:1.4px solid var(--ink);font-size:17px;font-style:italic;color:var(--red)}
+#kk [aria-disabled]{opacity:.35;cursor:default}#kk .fn{background:var(--soft)}#kk .ac{border:0;border-bottom:1.4px solid var(--ink);font-size:17px;font-style:italic;color:var(--red)}
 </style>
 <div id="kp" hidden role="group" aria-label="Clavier mathématique"><div><div id="kd"></div><div id="kk"></div></div></div>
 <style>
@@ -103,8 +105,8 @@ sup{line-height:0}
 {
 const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d'),ov=$('ov');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const sp=h=>h.replace(/ ([?!:;»])/g,'\u00a0$1').replace(/« /g,'«\u00a0').replace(/X = /g,'X\u00a0=\u00a0').replace(/1 000/g,'1\u00a0000').replace(/(case|étape|rangée) (?=[\dIV])/g,'$1\u00a0').replace(/(?:<span class="o">S<\/span>|S(?![\wéà])|S(?=S)){2,}/g,m=>`<span class="w">${m.replace(/<span class="o">S<\/span>|S/g,c=>c==='S'?'<span>S</span>':c)}</span>`);
-const E='<span class="o">S</span>',mot=w=>sp([...w].map(c=>c==='1'?'S':E).join(''));
+const sp=h=>h.replace(/\s*¶\s*/g,'<span class="br"></span>').replace(/ ([?!:;»])/g,'\u00a0$1').replace(/« /g,'«\u00a0').replace(/X = /g,'X\u00a0=\u00a0').replace(/1 000/g,'1\u00a0000').replace(/(case|étape|rangée) (?=[\dIV])/g,'$1\u00a0').replace(/(?:<span class="o">S<\/span>|S(?![\wéà])|S(?=S)){2,}/g,m=>`<span class="w">${m.replace(/<span class="o">S<\/span>|S/g,c=>c==='S'?'<span>S</span>':c)}</span>`);
+const E='<span class="o">S</span>',brut=w=>[...w].map(c=>c==='1'?'S':E).join(''),mot=w=>sp(brut(w));
 const bn=(a,b)=>`<span class="bn"><span>${a}</span><span>${b}</span></span>`;
 const fr=(x,d)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d}),int=x=>x.toLocaleString('fr-FR');
 const bin=(a,b)=>{let r=1;for(let i=1;i<=b;i++)r=r*(a-b+i)/i;return Math.round(r)};
@@ -125,67 +127,70 @@ const Q=[
 {s:0,t:'act',need:10,drop:[1,10],h:()=>`Pour commencer, votre planche n'a qu'un clou. Lâchez au moins 10 billes et observez.`,ok:'À chaque bille, le clou tranche : gauche ou droite.'},
 {s:0,t:'mcq',h:()=>`Une bille heurte le clou. Quelle expérience aléatoire réalise-t-on ?`,
  o:[['Deux épreuves indépendantes, une à gauche et une à droite','Il n\'y a qu\'un seul choc, donc une seule épreuve. Combien a-t-elle d\'issues ?',`il n'y a qu'un seul choc. Gauche et droite sont les deux issues d'une même épreuve, pas deux épreuves.`],['Une épreuve de Bernoulli',1],['Une expérience à trois issues : gauche, milieu, droite','La bille ne peut pas rester sur le clou. Comptez à nouveau les issues.',`le milieu n'est pas une issue, car la bille ne peut pas rester sur le clou.`]],
- ok:'Il y a exactement deux issues : c\'est une épreuve de Bernoulli.',aide:`Listez tous les trajets possibles après un seul choc : combien y a-t-il d'issues ? Cherchez ensuite, dans le 3. de votre cours, le nom d'une telle expérience.`,a:`Un choc sur un clou est une <b>épreuve de Bernoulli</b> : la bille va à droite (succès S) ou à gauche (échec ${E}).`},
-{s:0,t:'num',v:.5,h:()=>`On appelle succès S l'événement « la bille va à droite ». Le clou est parfaitement symétrique. Quel est le paramètre <i>p</i> ?`,
- d:v=>v>1?'Une probabilité est comprise entre 0 et 1.':'Le clou est symétrique : la bille n\'a aucune raison de préférer un côté.',ok:'p = 0,5 : droite et gauche sont équiprobables.',aide:`Les deux issues ont la même probabilité, et la somme de leurs probabilités est connue. Traduisez ces deux informations par une équation.`},
-{s:0,t:'num',v:1,h:()=>`Au succès on associe le nombre 1, à l'échec le nombre 0. Quel numéro faut-il écrire sous la case de droite ?`,
- d:()=>'Une bille dans la case de droite a obtenu un succès. Quel nombre lui associe-t-on ?',ok:'Le numéro de la case est le nombre de succès. Vos cases sont numérotées.',aide:`Demandez-vous d'abord si une bille de la case de droite a obtenu S ou <span class="o">S</span>. Relisez ensuite la convention dans la première phrase de la question.`},
+ ok:`Il y a exactement deux issues, droite ou gauche.¶<b>Définition du cours :</b> une épreuve de Bernoulli est une expérience aléatoire à deux issues que l'on peut nommer « succès » ou « échec ».`,aide:`Listez tous les trajets possibles après un seul choc : combien y a-t-il d'issues ?¶Cherchez ensuite, dans le 3. de votre cours, le nom d'une telle expérience.`,a:`Une <b>épreuve de Bernoulli</b> est une expérience aléatoire à deux issues que l'on peut nommer « succès » ou « échec ».¶Ici, un choc sur un clou : la bille va à droite (succès S) ou à gauche <span style="white-space:nowrap">(échec ${E}).</span>`},
+{s:0,t:'num',v:.5,h:()=>`On appelle succès S l'événement « la bille va à droite ». Le clou est parfaitement symétrique.¶Quel est le paramètre <i>p</i> ?`,
+ d:v=>v>1?'Une probabilité est comprise entre 0 et 1.':'Le clou est symétrique : la bille n\'a aucune raison de préférer un côté.',ok:'Droite et gauche sont équiprobables :¶<i>p</i> = 0,5.',aide:`Les deux issues ont la même probabilité, et la somme de leurs probabilités est connue.¶Traduisez ces deux informations par une équation.`},
+{s:0,t:'num',v:1,h:()=>`Le numéro d'une case indiquera combien de succès la bille a obtenus pendant sa chute.¶Ici, il n'y a qu'un seul choc. Quel numéro faut-il écrire sous la case de droite ?`,
+ d:()=>'Une bille de la case de droite est allée à droite. Combien de succès a-t-elle obtenus ?',ok:'Un seul choc donne 1 succès (à droite) ou 0 succès (à gauche).¶Le numéro de la case est un <b>compte</b> : le nombre de succès.',aide:`Demandez-vous d'abord si une bille de la case de droite a obtenu S ou <span class="o">S</span>.¶Comptez ensuite ses succès.`},
 
-{s:1,t:'bet',o:[['Environ 25',25],['Environ 33',33],['Environ 50',50]],h:()=>`Une deuxième rangée est posée. Il y a maintenant 3 cases. Pariez : sur 100 billes, combien tomberont dans la case 1 ?`},
-{s:1,t:'arb',arb:1,h:()=>`Pari enregistré : environ ${S.bet||'?'} billes. Avant de vérifier, modélisons. Voici l'arbre des deux chocs : écrivez la probabilité sur chaque branche.`,
- d:()=>'Les valeurs fausses sont effacées. Quel était le paramètre <i>p</i> du clou à l\'étape I ?',ok:'Les deux chocs sont identiques et indépendants : les probabilités sont les mêmes à chaque niveau.',aide:`Deux points à vérifier : le résultat du premier choc change-t-il les probabilités du second ? Et combien vaut la somme des probabilités des branches issues d'un même nœud ?`},
-{s:1,t:'arb',arb:2,h:()=>`On note X le nombre de succès. Au bout de chaque chemin, écrivez la valeur de X, puis la probabilité P du chemin.`,
- d:()=>'Les valeurs fausses sont effacées. Relisez le chemin depuis la gauche, choc par choc.',ok:'Quatre chemins équiprobables, mais seulement trois valeurs de X.',aide:`Pour X, comptez les S du chemin. Pour P, reprenez la propriété du 2. de votre cours sur la probabilité de deux issues successives indépendantes.`,a:'X compte les succès : <b>le numéro de la case est la valeur de X</b>.'},
-{s:1,t:'num',arb:3,v:.5,h:()=>`À l'aide de l'arbre, calculez P(X = 1).`,
+{s:1,t:'mcq',drop:[1,10],h:()=>`Une deuxième rangée est posée. Il y a maintenant 3 cases, numérotées 0, 1 et 2.¶Un élève s'étonne : « À l'étape I, 1 voulait dire succès et 0 voulait dire échec. Que vient faire ce 2 ? »¶Que lui répondez-vous ?`,
+ o:[['La case 2 reçoit les billes qui ont heurté 2 clous','Lâchez quelques billes : combien de clous chacune heurte-t-elle, quelle que soit sa case ?',`toutes les billes heurtent 2 clous, un par rangée, quelle que soit leur case d'arrivée.`],['Le numéro compte les succès, et deux chocs peuvent en donner 2',1],['Les cases sont juste numérotées de gauche à droite','Les numéros se suivent, c\'est vrai. Mais que sait-on d\'une bille tombée dans la case 2 ?',`les numéros se suivent, mais ils ont un sens : une bille de la case 2 est allée 2 fois à droite.`]],
+ ok:`Chaque choc rapporte 1 (succès) ou 0 (échec), et on additionne :¶S S : 1 + 1 = 2¶S ${E} : 1 + 0 = 1¶${E} S : 0 + 1 = 1¶${E} ${E} : 0 + 0 = 0`,aide:`Suivez du doigt une bille qui va deux fois à droite.¶Dans quelle case arrive-t-elle ?¶Combien de succès a-t-elle obtenus ?¶Recommencez avec une bille qui va à droite, puis à gauche.`,a:'Chaque choc rapporte 1 (succès) ou 0 (échec).¶Le <b>numéro de la case</b> est la somme, donc le <b>nombre de succès</b>.'},
+{s:1,t:'bet',o:[['Environ 25',25],['Environ 33',33],['Environ 50',50]],h:()=>`Pariez : sur 100 billes, combien tomberont dans la case 1 ?`},
+{s:1,t:'arb',arb:1,h:()=>`Pari enregistré : environ ${S.bet||'?'} billes.¶Avant de vérifier, modélisons. Voici l'arbre des deux chocs : écrivez la probabilité sur chaque branche.`,
+ d:()=>'Les valeurs fausses sont effacées. Quel était le paramètre <i>p</i> du clou à l\'étape I ?',ok:'Les deux chocs sont identiques et indépendants : les probabilités sont les mêmes à chaque niveau.',aide:`Deux points à vérifier : le résultat du premier choc change-t-il les probabilités du second ?¶Et combien vaut la somme des probabilités des branches issues d'un même nœud ?`},
+{s:1,t:'arb',arb:2,h:()=>`Soit X la variable aléatoire qui compte le nombre de succès.¶Au bout de chaque chemin, écrivez la valeur de X, puis la probabilité P du chemin.`,
+ d:()=>'Les valeurs fausses sont effacées. Relisez le chemin depuis la gauche, choc par choc.',ok:'Il y a quatre chemins équiprobables, de probabilité :¶0,5 × 0,5 = 0,25¶Mais X ne prend que trois valeurs : 0, 1 et 2.',aide:`Pour X, comptez les S du chemin.¶Pour P, reprenez la propriété du 2. de votre cours sur la probabilité de deux issues successives indépendantes.`,a:'Soit X la variable aléatoire qui compte le nombre de succès.¶<b>Le numéro de la case est la valeur de X.</b>'},
+{s:1,t:'num',arb:3,v:.5,h:()=>`À l'aide de l'arbre, calculez :¶P(X = 1)`,
  d:v=>Math.abs(v-1/3)<.01?'Trois cases, mais elles ne sont pas équiprobables. Raisonnez sur les chemins.':Math.abs(v-.25)<.001?'C\'est la probabilité d\'un seul chemin. Combien mènent à la case 1 ?':'Relisez l\'arbre : quels chemins donnent X = 1 ? Quelle est la probabilité de chacun ?',
- ok:`P(X = 1) = P(S${E}) + P(${E}S) = 0,25 + 0,25 = 0,5.`,aide:`Repérez dans l'arbre toutes les feuilles où X = 1. L'événement se réalise par l'un ou par l'autre de ces chemins : que fait-on alors de leurs probabilités ?`,a:'Dans l\'arbre, on <b>multiplie</b> les probabilités le long d\'un chemin et on <b>additionne</b> celles des chemins qui conviennent.'},
-{s:1,link:1,t:'act',need:100,drop:[10,100],h:()=>`Vous aviez parié sur environ ${S.bet||'?'} billes dans la case 1, et vous venez de calculer P(X = 1). Lâchez 100 billes : qui avait raison ?`,ok:()=>`Case 1 : ${C[1]} billes sur ${N()}. Votre pari : ${S.bet||'?'}. Votre calcul : 0,5, soit environ 50 billes sur 100.`},
+ ok:`¶P(X = 1) = P(S${E}) + P(${E}S)¶P(X = 1) = 0,25 + 0,25¶P(X = 1) = 0,5`,aide:`Repérez dans l'arbre toutes les feuilles où X = 1.¶L'événement se réalise par l'un ou par l'autre de ces chemins : que fait-on alors de leurs probabilités ?`,a:'Dans l\'arbre, on <b>multiplie</b> les probabilités le long d\'un chemin.¶On <b>additionne</b> celles des chemins qui conviennent.'},
+{s:1,link:1,t:'act',need:100,drop:[10,100],h:()=>`Vous aviez parié sur environ ${S.bet||'?'} billes dans la case 1, et vous venez de calculer P(X = 1).¶Lâchez 100 billes : qui avait raison ?`,ok:()=>`¶<i>Case 1 :</i>¶${C[1]} billes sur ${N()}¶<i>Votre pari :</i>¶environ ${S.bet||'?'} billes sur 100¶<i>Votre calcul :</i>¶0,5, soit environ 50 billes sur 100`},
 {s:1,t:'mcq',h:()=>`Pourquoi la case 1 reçoit-elle plus de billes que chacune des deux autres ?`,
  o:[['Les billes sont attirées vers le centre','À chaque clou, la bille va à gauche ou à droite avec la même probabilité : rien ne l\'attire. Suivez les trajets possibles.',`à chaque clou, gauche et droite ont la même probabilité. Rien ne pousse la bille vers le centre.`],['C\'est un hasard, un autre essai donnerait l\'inverse','Videz et recommencez : la case 1 reste en tête. Il y a donc une raison.',`le hasard fait varier les effectifs, mais P(X = 1) = 0,5 est le double de 0,25. Avec beaucoup de billes, la case 1 reste en tête.`],['Deux chemins y mènent, un seul pour chaque autre case',1]],
- drop:[10,100],ok:`S${E} et ${E}S arrivent tous deux dans la case 1. Les 3 cases ne sont pas équiprobables, mais les 4 chemins le sont.`,aide:`Refaites l'arbre des deux chocs au brouillon et notez la valeur de X au bout de chaque chemin. Combien de fois trouvez-vous chacune des valeurs 0, 1 et 2 ?`},
+ drop:[10,100],ok:`S${E} et ${E}S arrivent tous deux dans la case 1.¶Les 3 cases ne sont pas équiprobables, mais les 4 chemins le sont.`,aide:`Refaites l'arbre des deux chocs au brouillon et notez la valeur de X au bout de chaque chemin.¶Combien de fois trouvez-vous chacune des valeurs 0, 1 et 2 ?`},
 
-{s:2,t:'tree',h:()=>`Avant de poser la troisième rangée, voici l'arbre des 3 chocs. Touchez toutes les feuilles qui correspondent à X = 2.`,
- d:x=>x<3?'Il en manque : cherchez tous les ordres possibles.':'Chaque feuille choisie doit contenir exactement 2 fois S.',ok:`SS${E}, S${E}S et ${E}SS : trois chemins, un seul résultat, X = 2.`,aide:`Un chemin avec X = 2 contient un seul échec. À quels chocs cet échec peut-il se produire ? À chaque possibilité correspond une feuille.`},
-{s:2,t:'fold',h:()=>`Faites glisser le curseur jusqu'au bout : l'arbre pivote, puis se replie. Regardez où vont vos trois feuilles.`,ok:'L\'arbre est devenu votre planche. Les 8 feuilles tiennent dans 4 cases.'},
+{s:2,t:'tree',h:()=>`Avant de poser la troisième rangée, voici l'arbre des 3 chocs.¶Touchez toutes les feuilles qui correspondent à X = 2.`,
+ d:x=>x<3?'Il en manque : cherchez tous les ordres possibles.':'Chaque feuille choisie doit contenir exactement 2 fois S.',ok:`Trois chemins :¶SS${E}¶S${E}S¶${E}SS¶Un seul résultat : X = 2.`,aide:`Un chemin avec X = 2 contient un seul échec.¶À quels chocs cet échec peut-il se produire ?¶À chaque possibilité correspond une feuille.`},
+{s:2,t:'fold',h:()=>`Faites glisser le curseur jusqu'au bout : l'arbre pivote, puis se replie. Vous pouvez aller et venir dans les deux sens.¶Regardez où vont vos trois feuilles.`,ok:'L\'arbre est devenu votre planche. Les 8 feuilles tiennent dans 4 cases.¶Le curseur reste actif : dépliez l\'arbre et repliez-le pour bien voir.'},
 {s:2,t:'mcq',h:()=>`Dans l'arbre replié, quand deux chemins arrivent-ils au même clou ?`,
- o:[['Quand ils ont le même nombre de succès',1],['Quand leurs succès sont dans le même ordre',`SS${E} et ${E}SS ont des ordres différents et arrivent pourtant au même endroit.`,`SS<span class="o">S</span> et <span class="o">S</span>SS n'ont pas le même ordre, et pourtant ils arrivent dans la même case.`],['Quand ils finissent par la même issue','SSS et <span class="o">SS</span>S finissent tous deux par S. Arrivent-ils dans la même case ?',`SSS et <span class="o">S</span><span class="o">S</span>S finissent tous deux par S, mais arrivent dans les cases 3 et 1.`]],
- ok:'L\'ordre ne compte plus, seul compte le nombre de succès.',aide:`Écrivez vos trois feuilles l'une sous l'autre : elles ont fini dans la même case. Qu'est-ce qui les distingue ? Qu'ont-elles en commun ?`},
-{s:2,t:'mcq',drop:[1,10,100],h:()=>`La troisième rangée est posée. Les 3 chocs sont identiques et indépendants, avec <i>p</i> = 0,5. Quelle loi suit X ?`,
+ o:[['Quand ils ont le même nombre de succès',1],['Quand leurs succès sont dans le même ordre',`SS${E} et ${E}SS ont des ordres différents et arrivent pourtant au même endroit.`,`SS<span class="o">S</span> et <span class="o">S</span>SS n'ont pas le même ordre, et pourtant ils arrivent dans la même case.`],['Quand ils finissent par la même issue','SSS et <span class="o">S</span><span class="o">S</span>S finissent tous deux par S. Arrivent-ils dans la même case ?',`SSS et <span class="o">S</span><span class="o">S</span>S finissent tous deux par S, mais arrivent dans les cases 3 et 1.`]],
+ ok:'L\'ordre ne compte plus, seul compte le nombre de succès.',aide:`Écrivez vos trois feuilles l'une sous l'autre : elles ont fini dans la même case.¶Qu'est-ce qui les distingue ?¶Qu'ont-elles en commun ?`},
+{s:2,t:'mcq',drop:[1,10,100],h:()=>`La troisième rangée est posée. Les 3 chocs sont identiques et indépendants, avec <i>p</i> = 0,5.¶Quelle loi suit X ?`,
  o:[['La loi de Bernoulli de paramètre 3','Le paramètre d\'une loi de Bernoulli est une probabilité, et X prend ici plus de deux valeurs.',`son paramètre est une probabilité, il ne peut pas valoir 3. De plus, X prendrait seulement les valeurs 0 et 1, alors qu'il va ici de 0 à 3.`],['La loi binomiale B(0,5 ; 3)','Vérifiez l\'ordre : on écrit d\'abord le nombre d\'épreuves.',`l'ordre est inversé. Le nombre d'épreuves s'écrit en premier, et il ne peut pas valoir 0,5.`],['La loi binomiale B(3 ; 0,5)',1]],
- ok:'X compte les succès d\'un schéma de Bernoulli de paramètres n = 3 et p = 0,5.',aide:`Répondez dans l'ordre : quelles valeurs X peut-il prendre ? Combien y a-t-il d'épreuves ? Quelle est la probabilité d'un succès ? Vérifiez enfin la notation au 4. B. de votre cours.`,a:'<i>n</i> rangées de clous forment un <b>schéma de Bernoulli</b> : X suit la loi binomiale B(<i>n</i> ; <i>p</i>).'},
+ ok:'X compte le nombre de succès d\'un schéma de Bernoulli de paramètres <i>n</i> = 3 et <i>p</i> = 0,5 :¶X suit la loi B(3 ; 0,5).',aide:`Répondez dans l'ordre : quelles valeurs X peut-il prendre ?¶Combien y a-t-il d'épreuves ?¶Quelle est la probabilité d'un succès ?¶Vérifiez enfin la notation au 4. B. de votre cours.`,a:'<i>n</i> rangées de clous forment un <b>schéma de Bernoulli</b>.¶X suit la loi binomiale B(<i>n</i> ; <i>p</i>).'},
 
-{s:3,t:'trace',h:()=>`Combien de chemins mènent au clou entouré ? Tracez-les un par un avec les boutons Gauche et Droite, puis validez quand vous pensez les avoir tous.`,
- ok:`Trois chemins : S${E}${E}, ${E}S${E} et ${E}${E}S. On écrira donc 3 sur ce clou.`,aide:`Chaque chemin vers ce clou passe par trois chocs. Combien de fois va-t-on à droite ? Changez ensuite le moment où cela se produit.`},
-{s:3,t:'peg',nc:1,h:()=>`Écrivez ainsi sur chaque clou, puis sur chaque case, le nombre de chemins qui y mènent. Avancez ligne par ligne, du haut vers le bas. Quand vous touchez un clou, les segments par lesquels la bille peut y arriver passent en rouge.`,
- d:()=>'Les valeurs fausses sont effacées. Par quels clous passe-t-on juste avant d\'arriver à celui-ci ?',ok:'Tous les nombres sont justes. Ce sont les coefficients binomiaux.',aide:`Choisissez un seul clou vide, le plus haut possible. Remontez les segments : juste avant, la bille était forcément sur l'un des deux clous du dessus. Combien de chemins arrivaient à chacun ?`},
+{s:3,t:'trace',h:()=>`Combien de chemins mènent au clou entouré ? Tracez-les un par un : touchez les clous l'un après l'autre, ou utilisez les boutons.¶Validez quand vous pensez les avoir tous.`,
+ ok:`Trois chemins :¶S${E}${E}¶${E}S${E}¶${E}${E}S¶On écrira donc 3 sur ce clou.`,aide:`Chaque chemin vers ce clou passe par trois chocs.¶Combien de fois va-t-on à droite ?¶Changez ensuite le moment où cela se produit.`},
+{s:3,t:'peg',nc:1,h:()=>`Écrivez ainsi sur chaque clou, puis sur chaque case, le nombre de chemins qui y mènent. Avancez ligne par ligne, du haut vers le bas.¶Quand vous touchez un clou, les segments par lesquels la bille peut y arriver passent en rouge.`,
+ d:()=>'Les valeurs fausses sont effacées. Par quels clous passe-t-on juste avant d\'arriver à celui-ci ?',ok:'Tous les nombres sont justes. Ce sont les coefficients binomiaux.',aide:`Choisissez un seul clou vide, le plus haut possible.¶Remontez les segments : juste avant, la bille était forcément sur l'un des deux clous du dessus.¶Combien de chemins arrivaient à chacun ?`},
 {s:3,t:'mcq',tri:1,h:()=>`Comment obtenir le nombre d'un clou à partir des deux clous situés juste au-dessus ?`,
  o:[['On les multiplie','Testez sur le 6 : au-dessus, il y a 3 et 3.',`au-dessus du 6, on lit 3 et 3. Or 3 × 3 = 9.`],['On les ajoute',1],['On double le plus grand','Testez sur un 4 : au-dessus, il y a 1 et 3.',`cela marche pour 6 (2 × 3), mais par coïncidence : au-dessus d'un 4, on lit 1 et 3, et 2 × 3 = 6.`]],
- ok:'Un chemin arrive par l\'un ou par l\'autre : on ajoute. C\'est le triangle de Pascal.',aide:`Écrivez le 6 et les deux nombres placés au-dessus de lui, puis essayez chaque opération proposée. Recommencez avec un 4 : une seule règle marche les deux fois.`},
-{s:3,t:'mcq',tri:2,h:()=>`La case 2, entourée, porte le nombre 6 : on compte 6 chemins ayant 2 succès parmi 4 chocs. Comment note-t-on ce nombre ?`,
+ ok:'Un chemin arrive par l\'un ou par l\'autre : on ajoute.¶C\'est le triangle de Pascal.',aide:`Écrivez le 6 et les deux nombres placés au-dessus de lui, puis essayez chaque opération proposée.¶Recommencez avec un 4 : une seule règle marche les deux fois.`},
+{s:3,t:'mcq',tri:2,h:()=>`La case 2, entourée, porte le nombre 6 : on compte 6 chemins ayant 2 succès parmi 4 chocs.¶Comment note-t-on ce nombre ?`,
  o:[[bn(2,4),`Relisez la définition au 4. C. de votre cours : quel nombre écrit-on en haut ?`,`les deux nombres sont inversés. On ne peut pas obtenir 4 succès parmi 2 chocs.`],[bn(4,2),1],['4 × 2',`Faites le calcul : trouvez-vous 6 ?`,`4 × 2 = 8, et non 6.`]],
- ok:`${bn(4,2)} = 6 se lit « 2 parmi 4 » : le nombre de chocs en haut, le nombre de succès en bas.`,aide:`Dans la notation ${bn('n','k')}, <i>n</i> est le nombre total d'épreuves et <i>k</i> le nombre de succès. Repérez ces deux valeurs dans la question.`,a:`${bn('n','k')} est le <b>nombre de chemins</b> qui mènent à la case <i>k</i> après <i>n</i> rangées.`},
+ ok:`¶${bn(4,2)} = 6¶Cela se lit « 2 parmi 4 » : le nombre de chocs en haut, le nombre de succès en bas.`,aide:`Dans la notation ${bn('n','k')}, <i>n</i> est le nombre total d'épreuves et <i>k</i> le nombre de succès.¶Repérez ces deux valeurs dans la question.`,a:`${bn('n','k')} est le <b>nombre de chemins</b> qui mènent à la case <i>k</i> après <i>n</i> rangées.`},
 
-{s:4,t:'num',v:.1029,tol:.0011,drop:[10,100],h:()=>`On dérègle la planche : à chaque clou, la bille va maintenant à droite avec la probabilité <i>p</i> = 0,7. Calculez la probabilité du chemin SS${E}S.`,
+{s:4,t:'num',v:.1029,tol:.0011,drop:[10,100],h:()=>`On dérègle la planche : à chaque clou, la bille va maintenant à droite avec la probabilité <i>p</i> = 0,7.¶Calculez la probabilité du chemin :¶SS${E}S`,
  d:v=>Math.abs(v-.343)<.002?'Vous avez oublié l\'échec : lui aussi a une probabilité.':Math.abs(v-2.4)<.01?'Une probabilité ne dépasse pas 1. Pour des épreuves indépendantes, quelle opération fait-on ?':Math.abs(v-.4116)<.003?'C\'est la probabilité de toute la case 3. On demande un seul chemin.':'Les épreuves sont indépendantes. Quelle est la probabilité d\'un échec ?',
- ok:`P(SS${E}S) = 0,7 × 0,7 × 0,3 × 0,7 = 0,7<sup>3</sup> × 0,3 = 0,1029.`,aide:`Dessinez au brouillon le chemin de l'arbre, avec ses quatre branches, et écrivez la probabilité sur chacune. Que fait-on des probabilités le long d'un chemin ?`},
+ ok:`¶P(SS${E}S) = 0,7 × 0,7 × 0,3 × 0,7¶P(SS${E}S) = 0,7<sup>3</sup> × 0,3¶P(SS${E}S) = 0,1029`,aide:`Dessinez au brouillon le chemin de l'arbre, avec ses quatre branches, et écrivez la probabilité sur chacune.¶Que fait-on des probabilités le long d'un chemin ?`},
 {s:4,t:'mcq',drop:[10,100],h:()=>`Et le chemin ${E}SSS, qui mène aussi à la case 3 ?`,
  o:[['Il est moins probable, car il commence par un échec','L\'ordre des facteurs change-t-il un produit ?',`l'échec apporte un facteur 0,3 quelle que soit sa place : l'ordre ne change pas un produit.`],['Il est plus probable, car il finit par trois succès','Comptez les succès et les échecs de chaque chemin.',`ce chemin compte lui aussi 3 succès et 1 échec. Finir par des succès n'ajoute aucun facteur.`],['Il a la même probabilité',1]],
- ok:'Mêmes facteurs dans un autre ordre : 3 succès et 1 échec donnent toujours 0,7<sup>3</sup> × 0,3.',aide:`Écrivez les deux produits l'un sous l'autre, sans les calculer. Comparez les facteurs un par un.`},
-{s:4,t:'num',pas:1,v:.4116,tol:.0021,h:()=>`Calculez P(X = 3).`,
+ ok:'Mêmes facteurs dans un autre ordre : 3 succès et 1 échec donnent toujours :¶0,7<sup>3</sup> × 0,3',aide:`Écrivez les deux produits l'un sous l'autre, sans les calculer.¶Comparez les facteurs un par un.`},
+{s:4,t:'num',pas:1,v:.4116,tol:.0021,h:()=>`Calculez :¶P(X = 3)`,
  d:v=>Math.abs(v-.1029)<.002?'C\'est la probabilité d\'un seul chemin. Combien mènent à la case 3 ?':'Avez-vous tenu compte de tous les chemins qui mènent à la case 3 ?',
- ok:()=>`P(X = 3) = ${bn(4,3)} × 0,7<sup>3</sup> × 0,3 = 4 × 0,1029 = 0,4116.`,aide:`Séparez le problème en deux : combien de chemins mènent à la case 3 (utilisez les nombres écrits sur la planche) ? Quelle est la probabilité de chacun ? Assemblez ensuite, comme pour P(X = 1) à l'étape II.`},
+ ok:()=>`¶P(X = 3) = ${bn(4,3)} × 0,7<sup>3</sup> × 0,3¶P(X = 3) = 4 × 0,1029¶P(X = 3) = 0,4116`,aide:`Séparez le problème en deux : combien de chemins mènent à la case 3 (utilisez les nombres écrits sur la planche) ?¶Quelle est la probabilité de chacun ?¶Assemblez ensuite, comme pour P(X = 1) à l'étape II.`},
 {s:4,t:'form',pas:1,h:()=>`Généralisez à <i>n</i> rangées et à la case <i>k</i>. Choisissez les deux exposants.`,
- d:()=>'Un chemin vers la case k contient k succès. Combien contient-il d\'échecs ?',ok:'Vous avez construit la formule de la loi binomiale.',aide:`Testez sur un cas que vous connaissez : 4 rangées, case 3. Quels étaient les exposants de 0,7 et de 0,3 ? Exprimez-les avec <i>n</i> et <i>k</i>.`,a:`P(X = <i>k</i>) = ${bn('n','k')} <i>p</i><sup>k</sup> (1 − <i>p</i>)<sup>n−k</sup> : <b>nombre de chemins × probabilité d'un chemin</b>.`},
+ d:()=>'Un chemin vers la case k contient k succès. Combien contient-il d\'échecs ?',ok:'Vous avez construit la formule de la loi binomiale.',aide:`Testez sur un cas que vous connaissez : 4 rangées, case 3.¶Quels étaient les exposants de 0,7 et de 0,3 ?¶Exprimez-les avec <i>n</i> et <i>k</i>.`,a:`P(X = <i>k</i>) = ${bn('n','k')} <i>p</i><sup>k</sup> (1 − <i>p</i>)<sup>n−k</sup>¶<b>Nombre de chemins × probabilité d'un chemin.</b>`},
 
-{s:5,t:'hist',h:()=>`On va lâcher 1 000 billes, avec <i>n</i> = 4 et <i>p</i> = 0,7. Calculez les probabilités à la calculatrice, puis prévoyez l'effectif de chaque case : tirez les barres ou écrivez les nombres.</p><p><b>Rappel :</b> P(X = 3) = 0,4116.`,
- ok:'Votre prévision est juste. Il reste à la confronter à la planche.',aide:`Vous connaissez déjà P(X = 3) : commencez par la case 3. Pour les autres, X suit la loi B(4 ; 0,7) : la calculatrice donne directement P(X = <i>k</i>). Il reste à passer d'une probabilité à un effectif sur 1 000 billes, arrondi à l'unité.${CALC}`},
-{s:5,t:'big',h:()=>`Vos prévisions sont les traits rouges. Lâchez les 1 000 billes.`,ok:()=>`Prévu : ${pred.map(int).join(', ')}. Obtenu : ${C.map(int).join(', ')}.`},
+{s:5,t:'hist',h:()=>`On va lâcher 1 000 billes, avec <i>n</i> = 4 et <i>p</i> = 0,7.¶Calculez les probabilités à la calculatrice, puis prévoyez l'effectif de chaque case : tirez les barres ou écrivez les nombres.</p><p><b>Rappel :</b>¶P(X = 3) = 0,4116`,
+ ok:'Votre prévision est juste. Il reste à la confronter à la planche.',aide:`Vous connaissez déjà P(X = 3) : commencez par la case 3.¶Pour les autres, X suit la loi B(4 ; 0,7) : la calculatrice donne directement P(X = <i>k</i>).¶Il reste à passer d'une probabilité à un effectif sur 1 000 billes, arrondi à l'unité.${CALC}`},
+{s:5,t:'big',h:()=>`Vos prévisions sont les traits rouges. Lâchez les 1 000 billes.`,ok:()=>`¶<i>Prévu, de la case 0 à la case 4 :</i>¶${pred.map(int).join(' ; ')}¶<i>Obtenu :</i>¶${C.map(int).join(' ; ')}`},
 {s:5,t:'mcq',keep:1,h:()=>`Les barres sont proches des traits, mais pas exactement dessus. Pourquoi ?`,
  o:[['La formule n\'est qu\'une approximation','La formule donne la probabilité exacte. Relancez 1 000 billes : qu\'est-ce qui change ?',`elle donne la probabilité exacte. Ce sont les effectifs obtenus qui varient.`],['Les fréquences varient d\'un essai à l\'autre autour des probabilités',1],['Les billes se gênent en tombant','Dans ce modèle, les billes sont indépendantes. Relancez 1 000 billes : qu\'est-ce qui change ?',`dans ce modèle, chaque bille tombe sans influencer les autres.`]],
- ok:'Et plus il y a de billes, plus les fréquences ont tendance à se rapprocher des probabilités.',aide:`Relancez deux fois les 1 000 billes et notez l'effectif de la case 3 à chaque essai. Qu'est-ce qui change ? Qu'est-ce qui reste fixe ?`,a:'Sur un grand nombre de billes, <b>la fréquence de la case <i>k</i> est proche de P(X = <i>k</i>)</b>.'},
+ ok:'Et plus il y a de billes, plus les fréquences ont tendance à se rapprocher des probabilités.',aide:`Relancez deux fois les 1 000 billes et notez l'effectif de la case 3 à chaque essai.¶Qu'est-ce qui change ?¶Qu'est-ce qui reste fixe ?`,a:'Sur un grand nombre de billes, <b>la fréquence de la case <i>k</i> est proche de P(X = <i>k</i>)</b>.'},
 ];
 const graded=q=>!['act','bet','fold','big'].includes(q.t);
-let S={v:3,i:0,max:0,r:{}},prof=location.hash==='#prof';
+let S={v:4,i:0,max:0,r:{}},prof=location.hash==='#prof';
 let n=1,p=.5,C=[0,0],balls=[],queue=0,rate=0,acc=0,raf=0,last=0,top_=20,W=0,H=0,grow=1;
 let done=false,miss=0,pred=[0,0,0,0,0],sel=new Set(),fold=0,free=false,exp=true,pasF=false,drag=-1,hl=null,foc=null,tr=[],got=[];
 const KEY='planche-a-debloquer-3';
@@ -224,7 +229,7 @@ function draw(){
   if(c.arb){drawArb(c.arb);return}
   if(c.t==='peg'||c.t==='trace'||c.tri){drawPeg(c);return}
   const fy=Math.max(26,py-dy*.5-r-4);tremie(fy);
-  const pas=(c.pas||(free&&pasF))&&n<=10;
+  const pas=(c.pas||(free&&pasF))&&n<=9;
   for(let i=0;i<n;i++)for(let j=0;j<=i;j++){const z=i===n-1?grow:1;
     if(pas){const R=Math.min(dx*.42,dy*.42,16);disc(X(i,j),Y(i),R,K.pap,K.ink,1.1);txt(bin(i,j),X(i,j),Y(i)+1,Math.max(10,R*1.25))}
     else clou(X(i,j),Y(i),pr*z*(1+Math.sin(z*Math.PI)*1.5))}
@@ -254,7 +259,7 @@ function draw(){
 const LX=[.05,.23,.42,.61],LY=(i,v)=>H*(.02+.96*(1-(2*v+1)/2**(i+1))),ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 const node=(i,v)=>{const{X,Y}=geo();let k=0;for(let a=v;a;a>>=1)k+=a&1;const a=ease(fold*2),e=ease(fold*2-1);
   const hx=W*LX[i],hy=LY(i,v),vx=W*(2*v+1)/2**(i+1),vy=Y(i);return[(hx*(1-a)+vx*a)*(1-e)+X(i,k)*e,hy*(1-a)+vy*a]};
-const rond=(x,y,ok,R=14,c=K.ink)=>{if(R<8){disc(x,y,R*.7,K.ink);return}disc(x,y,R,K.pap,c,c===K.ink?1.2:2.4);txt('S',x,y+1,19,c);if(!ok)line(c,1.4,()=>{g.moveTo(x-5,y-9.5);g.lineTo(x+5,y-9.5)})};
+const rond=(x,y,ok,R=14,c=K.ink)=>{if(R<8){disc(x,y,R*.7,K.ink);return}disc(x,y,R,K.pap,c,c===K.ink?1.2:2.4);txt('S',x,y+1,19,c);if(!ok)line(c,2,()=>{g.moveTo(x-5.5,y-9.5);g.lineTo(x+5.5,y-9.5)})};
 function drawTree(){
   for(const hot of[0,1])line(hot?K.red:K.ink,hot?3.2:1.2,()=>{for(let i=0;i<3;i++)for(let v=0;v<2**i;v++)for(const d of[0,1]){const w=2*v+d;
       const on=[...sel].some(s=>(s>>(2-i))===w);if(+on!==hot)continue;const a=node(i,v),b=node(i+1,w);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}});
@@ -279,7 +284,8 @@ function drawPeg(c){const{X,Y}=geo(),seg=(i,j,d)=>{g.moveTo(X(i,j),Y(i));g.lineT
     const way=(w,col,lw)=>{let j=0;line(col,lw,()=>w.forEach((d,i)=>{seg(i,j,d);j+=d}));return j};
     for(const w of got)way(w,K.red,2.2);const j=way(tr,K.red,5);
     for(let i=0;i<=n;i++)for(let q=0;q<=i;q++)clou(X(i,q),Y(i),5);
-    line(K.red,2.6,()=>{g.moveTo(X(3,1)+16,Y(3));g.arc(X(3,1),Y(3),16,0,7)});bille(X(tr.length,j),Y(tr.length),10);return}
+    line(K.red,2.6,()=>{g.moveTo(X(3,1)+16,Y(3));g.arc(X(3,1),Y(3),16,0,7)});bille(X(tr.length,j),Y(tr.length),10);
+    if(!done&&tr.length<3){g.setLineDash([3,3]);for(const d of[0,1])line(K.red,1.6,()=>{g.moveTo(X(tr.length+1,j+d)+11,Y(tr.length+1));g.arc(X(tr.length+1,j+d),Y(tr.length+1),11,0,7)});g.setLineDash([])}return}
   if(c.tri){for(let i=0;i<=n;i++)for(let j=0;j<=i;j++){disc(X(i,j),Y(i),17,K.pap,K.ink,1.2);txt(bin(i,j),X(i,j),Y(i)+1,21)}
     if(c.tri===2)line(K.red,2.6,()=>{g.moveTo(X(n,2)+22,Y(n));g.arc(X(n,2),Y(n),22,0,7)})}
   for(let j=0;j<=n;j++)txt('case '+j,X(n,j),Y(n)+36,16,K.ink,'italic')}
@@ -312,19 +318,19 @@ function finish(title){
   fb(`<p><b>${title}</b>${txt}</p>${ko}<button class="main" id="nx">${S.i===Q.length-1?'Voir le bilan':Q[S.i+1].s>q.s?'Ajouter la pièce suivante':'Continuer'}</button>`);
   $('nx').onclick=next;lock();if(q.t==='trace')$('drop').innerHTML='';if(q.link)link();S.done=S.i;acquis();save();draw();
 }
-function lock(){for(const e of document.querySelectorAll('#q .in button,#q .in input,#q .in select,#ov input,#ov button'))e.disabled=true}
+function lock(){for(const e of document.querySelectorAll('#q .in button,#q .in input:not(#fo),#q .in select,#ov input,#ov button'))e.disabled=true}
 function fb(h){$('fb').innerHTML=sp(h);if(!(done&&cur().link))$('fb').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})}
 const LINK=`<p id="lt"><strong>Et dans l'arbre ?</strong> Chaque chemin de l'arbre est un trajet sur la planche. Touchez les quatre feuilles pour suivre les trajets.</p><div class="lk"><svg id="ls" viewBox="0 0 170 208" preserveAspectRatio="none" aria-hidden="true"></svg><div id="lb">${[3,2,1,0].map(v=>`<button data-v="${v}" aria-pressed="false">${mot(v.toString(2).padStart(2,'0'))}</button>`).join('')}</div></div>`;
 function link(){
   const y1=v=>v?52:156,y2=v=>182-52*v,seen=new Set();let fin=0;$('nx').disabled=true;$('drop').innerHTML=`<div class="q lq">${LINK}</div>`;if(innerWidth<760)setTimeout(()=>$('bd').scrollIntoView({block:'start',behavior:calm?'auto':'smooth'}),80);
   const tree=h=>{let a='',b='';const seg=(x,y,X,Y,on)=>{a+=`<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" stroke="${on?'var(--red)':'currentColor'}" stroke-width="${on?3.5:1.3}"/>`},
-    nd=(x,y,S)=>{b+=`<circle cx="${x}" cy="${y}" r="14" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="18" fill="currentColor">S</text>${S?'':`<path d="M${x-5} ${y-9}h10" stroke="currentColor" stroke-width="1.4"/>`}`};
+    nd=(x,y,S)=>{b+=`<circle cx="${x}" cy="${y}" r="14" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="18" fill="currentColor">S</text>${S?'':`<path d="M${x-5} ${y-9}h10" stroke="currentColor" stroke-width="2"/>`}`};
     for(const i of[0,1]){seg(8,104,75,y1(i),h>=0&&h>>1===i);nd(75,y1(i),i)}for(let v=0;v<4;v++){seg(75,y1(v>>1),150,y2(v),h===v);nd(150,y2(v),v&1)}$('ls').innerHTML=a+b};
   tree(-1);$('ls').setAttribute('preserveAspectRatio','xMaxYMid meet');
   $('lb').onclick=e=>{const B=e.target.closest('button');if(!B)return;const v=+B.dataset.v;seen.add(v);hl=[v>>1,v&1];tree(v);
     for(const x of $('lb').children)x.setAttribute('aria-pressed',x===B);
-    $('lt').innerHTML=`<strong>${mot(v.toString(2).padStart(2,'0'))}</strong> : ${hl.map(x=>x?'droite':'gauche').join(', puis ')}. La bille arrive dans la case ${nb(v)}, donc X = ${nb(v)}. Ce trajet a pour probabilité 0,5 × 0,5 = 0,25.${seen.size<4?` Encore ${4-seen.size} feuille${seen.size<3?'s':''} à suivre.`:''}`;
-    $('nx').disabled=seen.size<4;draw();if(seen.size===4&&innerWidth<760&&!fin){fin=1;$('lt').insertAdjacentHTML('beforeend',' <strong>Vous pouvez continuer plus bas.</strong>')}};
+    $('lt').innerHTML=sp(`<strong>${brut(v.toString(2).padStart(2,'0'))}</strong> : ${hl.map(x=>x?'droite':'gauche').join(', puis ')}.¶La bille arrive dans la case ${nb(v)}, donc X = ${nb(v)}.¶Probabilité du trajet :¶0,5 × 0,5 = 0,25${seen.size<4?`¶Encore ${4-seen.size} feuille${seen.size<3?'s':''} à suivre.`:''}`);
+    $('nx').disabled=seen.size<4;draw();if(seen.size===4&&innerWidth<760&&!fin){fin=1;$('lt').insertAdjacentHTML('beforeend','<span class="br"></span><strong>Vous pouvez continuer plus bas.</strong>')}};
 }
 /* 1re erreur : une piste. Ensuite : une méthode, jamais la réponse, et autant d'essais que nécessaire. */
 function wrong(msg){miss++;hint(msg)}
@@ -332,7 +338,7 @@ function hint(msg){const q=cur();
   if(miss<2){fb(`<p><b>Pas encore.</b>${msg}</p><button id="ai">Voir l'aide</button>`);$('ai').onclick=()=>{miss=Math.max(miss,2);hint('')};return}
   fb(`<p><b>${msg?'Pas encore.':'Aide'}</b>${msg}</p><p class="ai"><b>Méthode</b>${q.aide}</p>${miss>3?'<p>Toujours bloqué ? Montrez votre brouillon à votre voisin ou à votre professeur.</p>':''}`)}
 function next(){S.i++;if(S.i<Q.length)S.max=Math.max(S.max,Q[S.i].s);else S.max=6;S.far=Math.max(S.far||0,S.i);save();show(true);if(innerWidth<760)scrollTo({top:0,behavior:calm?'auto':'smooth'})}
-const NM=['Observer le clou','Nommer l\'expérience','Trouver p','Numéroter les cases','Parier','Compléter l\'arbre','Valeurs de X et probabilités','Calculer P(X = 1)','Vérifier avec 100 billes','Expliquer le résultat','Repérer les feuilles','Replier l\'arbre','Comprendre le regroupement','Reconnaître la loi','Tracer les chemins','Compter tous les chemins','Trouver la règle','Écrire la notation','Probabilité d\'un chemin','Comparer deux chemins','Calculer P(X = 3)','Écrire la formule','Prévoir l\'histogramme','Lâcher 1 000 billes','Expliquer les écarts'];
+const NM=['Observer le clou','Nommer l\'expérience','Trouver p','Numéroter les cases','Comprendre le numéro','Parier','Compléter l\'arbre','Valeurs de X et probabilités','Calculer P(X = 1)','Vérifier avec 100 billes','Expliquer le résultat','Repérer les feuilles','Replier l\'arbre','Comprendre le regroupement','Reconnaître la loi','Tracer les chemins','Compter tous les chemins','Trouver la règle','Écrire la notation','Probabilité d\'un chemin','Comparer deux chemins','Calculer P(X = 3)','Écrire la formule','Prévoir l\'histogramme','Lâcher 1 000 billes','Expliquer les écarts'];
 const first=s=>Q.findIndex(q=>q.s===s),far=()=>prof?Q.length:S.far;
 function jump(i){S.i=i;save();show();scrollTo({top:0})}
 function goto(s){const f=S.far<Q.length?Q[S.far].s:6;jump(s===f&&(free||Q[S.i].s!==s)?S.far:first(s))}
@@ -384,7 +390,7 @@ function show(move){
     I.firstChild.onclick=()=>{const good=[3,5,6],h=good.filter(v=>sel.has(v)).length;
       if(h===3&&sel.size===3)win();else wrong(q.d(h===sel.size?h:9))}}
   if(q.t==='fold'){I.innerHTML='<input type="range" id="fo" min="0" max="100" value="0" aria-label="Replier l\'arbre">';
-    $('fo').oninput=e=>{fold=e.target.value/100;draw();if(fold>=.98){fold=1;win()}}}
+    $('fo').oninput=e=>{fold=e.target.value/100;draw();if(fold>=.98)win()}}
   if(q.t==='trace'){I.innerHTML='<p id="tm">Aucun chemin trouvé pour le moment.</p><button class="main">J\'ai tous les chemins</button>';
     I.lastChild.onclick=()=>{if(!got.length){fb('<p>Tracez d\'abord au moins un chemin.</p>');return}got.length===3?win():wrong('Il manque au moins un chemin. Essayez un premier choc différent, ou changez d\'avis plus tard dans la descente.')}}
   if(q.t==='peg'){I.innerHTML='<button class="main">Valider</button>';
@@ -418,13 +424,13 @@ const hin=()=>{for(let j=0;j<5;j++)$('h'+j).value=pred[j];hsum()};
 let tm=0;
 function step(d){if(done||tr.length>2)return;tr=[...tr,d];draw();if(tr.length<3)return;
   const w=mot(tr.join('')),ok=tr[0]+tr[1]+tr[2]===1,dup=got.some(a=>a.join()===tr.join());if(ok&&!dup)got.push(tr);
-  const l=got.length?` Trouvé${got.length>1?'s':''} : ${got.map(a=>mot(a.join(''))).join(', ')}.`:'';
+  const l=got.length?`<span class="br"></span>Trouvé${got.length>1?'s':''} : ${got.map(a=>mot(a.join(''))).join(' ; ')}`:'';
   $('tm').innerHTML=(ok?dup?`${w} est déjà tracé.`:`${w} arrive au clou entouré.`:`${w} arrive à un autre clou.`)+l;
   clearTimeout(tm);tm=setTimeout(()=>{tr=[];if(cur().t==='trace')draw()},900)}
-function drops(){const q=cur();if(q.t==='trace'){$('drop').innerHTML=`<button class="main" data-g="0">← Gauche (${E})</button><button class="main" data-g="1">Droite (S) →</button>`;return}
+function drops(){const q=cur();if(q.t==='trace'){$('drop').innerHTML=`<button class="main" data-g="0">← Gauche (${E})</button><button class="main" data-g="1">Droite (S) →</button><button data-g="x">Effacer</button>`;return}
   const D=free?[1,10,100,1000,10000]:q.t==='big'||q.keep?[1000]:q.drop||[];
   $('drop').innerHTML=D.map(d=>`<button class="main" data-d="${d}">${free?int(d):`Lâcher ${int(d)}`}</button>`).join('')+(D.length?'<button data-d="0">Vider</button>':'')}
-$('drop').onclick=e=>{const gd=e.target.closest('[data-g]');if(gd){step(+gd.dataset.g);return}const d=e.target.dataset.d;if(d===undefined)return;const q=cur();if(d==='0'||q.t==='big'||q.keep)clear();if(+d)add(+d)};
+$('drop').onclick=e=>{const gd=e.target.closest('[data-g]');if(gd){if(gd.dataset.g==='x'){clearTimeout(tm);tr=[];draw()}else step(+gd.dataset.g);return}const d=e.target.dataset.d;if(d===undefined)return;const q=cur();if(d==='0'||q.t==='big'||q.keep)clear();if(+d)add(+d)};
 function nav(){S.far=Math.max(S.far||0,S.i);const s=free?6:Q[S.i].s;$('nav').innerHTML=STEPS.map((x,j)=>`<button data-s="${j}" aria-label="Étape ${j+1} : ${x}" ${j===s?'aria-current="step"':''} class="${j<S.max?'ok':''}" ${j<=S.max||prof?'':'disabled'}>${ROM[j]}</button>`).join('');$('sk').hidden=!prof||free;$('pv').disabled=S.i<1;$('nv').hidden=far()<Q.length||S.i>=Q.length;$('mn').disabled=far()<1}
 $('nav').onclick=e=>{const s=e.target.dataset.s;if(s!==undefined)goto(+s)};
 function acquis(){const m=Q.filter((q,i)=>q.a&&(free||i<S.i||(i===S.i&&done)));$('al').innerHTML=m.map(q=>`<li>${sp(q.a)}</li>`).join('');$('acq').hidden=!m.length}
@@ -439,35 +445,38 @@ function end(){
   const G=Q.map((q,i)=>i).filter(i=>graded(Q[i])),c=v=>G.filter(i=>S.r[i]===v).length,rev=[...new Set(G.filter(i=>S.r[i]===0).map(i=>Q[i].s))];
   n=4;p=.7;C=Array(5).fill(0);balls=[];queue=0;
   $('fig').textContent='La planche de Galton.';
-  $('q').innerHTML=`<h2>Vous avez construit une planche de Galton</h2><p>Réussies au premier essai : <b>${c(1)} sur ${G.length}</b>. Au deuxième essai : ${c(2)}. Avec l'aide : ${c(0)}.</p>${rev.length?`<p>À revoir : ${rev.map(s=>`étape ${ROM[s]} (${STEPS[s].toLowerCase()})`).join(', ')}.</p>`:''}
+  $('q').innerHTML=`<h2>Vous avez construit une planche de Galton</h2><p>Réussies au premier essai : <b>${c(1)} sur ${G.length}</b><br>Au deuxième essai : ${c(2)}<br>Avec l'aide : ${c(0)}</p>${rev.length?`<p>À revoir : ${rev.map(s=>`étape ${ROM[s]} (${STEPS[s].toLowerCase()})`).join(', ')}.</p>`:''}
 <p>Elle est maintenant à vous : changez <i>n</i> et <i>p</i>, puis lâchez des billes.</p>
 <div class="set"><label for="n"><span>Rangées <i>n</i></span><output id="no"></output></label><input type="range" id="n" min="1" max="16" value="4"><label for="p"><span>Probabilité <i>p</i> d'aller à droite</span><output id="po"></output></label><input type="range" id="p" min="0.05" max="0.95" step="0.05" value="0.7">
-<label class="ck" style="justify-content:flex-start"><input type="checkbox" id="ex" checked>Effectifs prévus par la formule, en rouge</label><label class="ck" style="justify-content:flex-start"><input type="checkbox" id="pa">Nombre de chemins sur les clous (<i>n</i> ≤ 10)</label></div>`;
-  exp=true;pasF=false;const up=()=>{n=+$('n').value;p=Math.round($('p').value*100)/100;$('no').textContent=n;$('po').textContent=fr(p,2);clear()};
+<label class="ck" style="justify-content:flex-start"><input type="checkbox" id="ex" checked>Effectifs prévus par la formule, en rouge</label><label class="ck" style="justify-content:flex-start"><input type="checkbox" id="pa">Nombre de chemins sur les clous (<i>n</i> ≤ 9)</label></div>`;
+  exp=true;pasF=false;const up=()=>{n=+$('n').value;p=Math.round($('p').value*100)/100;$('no').textContent=n;$('po').textContent=fr(p,2);$('pa').disabled=n>9;clear()};
   $('n').oninput=$('p').oninput=up;$('ex').onchange=e=>{exp=e.target.checked;wake();draw()};$('pa').onchange=e=>{pasF=e.target.checked;draw()};up();drops();nav();acquis();
 }
 let old=0;
+/* tracer un chemin en touchant les clous, ou en glissant de clou en clou */
+let trait=false;
+function vers(x,y,tol){const{X,Y}=geo(),i=tr.length+1;if(i>3)return;const j=tr.reduce((a,b)=>a+b,0);for(const d of[0,1])if(Math.hypot(X(i,j+d)-x,Y(i)-y)<tol){step(d);return}}
 /* tirer les barres */
 const pull=e=>{const{dx,base,bt}=geo(),u=(base-bt)/500;pred[drag]=Math.max(0,Math.min(500,Math.round((base-e.offsetY)/u/5)*5));hin();draw()};
-cv.onpointerdown=e=>{if(cur().t!=='hist'||done)return;const j=Math.round((e.offsetX-W/2)/geo().dx+n/2);if(j<0||j>n||e.offsetY<geo().bt-20)return;drag=j;cv.setPointerCapture(e.pointerId);pull(e)};
-cv.onpointermove=e=>{if(drag>=0)pull(e)};cv.onpointerup=cv.onpointercancel=()=>{drag=-1};
-cv.addEventListener('touchstart',e=>{if(cur().t==='hist'&&!done&&e.touches[0].clientY-cv.getBoundingClientRect().top>geo().bt-20)e.preventDefault()},{passive:false});
-/* clavier mathématique, sur écran tactile */
-const touch=matchMedia('(any-pointer:coarse)').matches;let F=null;
+cv.onpointerdown=e=>{if(cur().t==='trace'&&!done){if(tr.length>2){clearTimeout(tm);tr=[];draw()}trait=true;cv.setPointerCapture(e.pointerId);vers(e.offsetX,e.offsetY,30);return}if(cur().t!=='hist'||done)return;const j=Math.round((e.offsetX-W/2)/geo().dx+n/2);if(j<0||j>n||e.offsetY<geo().bt-20)return;drag=j;cv.setPointerCapture(e.pointerId);pull(e)};
+cv.onpointermove=e=>{if(trait)vers(e.offsetX,e.offsetY,16);if(drag>=0)pull(e)};cv.onpointerup=cv.onpointercancel=()=>{drag=-1;trait=false};
+cv.addEventListener('touchstart',e=>{if(cur().t==='trace'&&!done){const b=cv.getBoundingClientRect(),{X,Y}=geo(),x=e.touches[0].clientX-b.left,y=e.touches[0].clientY-b.top;for(let i=0;i<4;i++)for(let j=0;j<=i;j++)if(Math.hypot(X(i,j)-x,Y(i)-y)<30){e.preventDefault();return}return}if(cur().t==='hist'&&!done&&e.touches[0].clientY-cv.getBoundingClientRect().top>geo().bt-20)e.preventDefault()},{passive:false});
+/* clavier mathématique, sur tous les appareils ; sur écran tactile il remplace celui du système */
+const touch=matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0;let F=null;
 const esc=t=>t.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const joli=t=>esc(t).replace(/(\d+)\s*parmi\s*(\d+)/g,(m,a,b)=>bn(b,a)).replace(/\^(\([^)]*\)?|\d+)/g,'<sup>$1</sup>').replace(/\^$/,'<sup>□</sup>').replace(/([×+−])/g,' $1 ');
 const fields=()=>[...document.querySelectorAll('#q .in input,#ov input')].filter(e=>e.type!=='range'&&!e.readOnly&&!e.disabled);
 const kd=()=>{if(F)$('kd').innerHTML=joli(F.value)||`<span style="opacity:.7">${esc(F.getAttribute('aria-label')||F.labels?.[0]?.textContent.trim()||'Votre réponse')}</span>`};
 function kclose(){F=null;$('kp').hidden=true;document.body.style.paddingBottom=''}
-document.addEventListener('focusin',e=>{if(!touch||!fields().includes(e.target))return;F=e.target;
+document.addEventListener('focusin',e=>{if(!fields().includes(e.target))return;F=e.target;
   const K=[['7'],['8'],['9'],['(',1],[')',1],['4'],['5'],['6'],['×',1],['/',1],['1'],['2'],['3'],['+',1],['−',1],['0'],[','],['^',1,'x<sup>n</sup>','exposant'],cur().nc?['%',1]:[' parmi ',1,'<span style="font-size:17px">parmi</span>'],['del',1,'⌫','effacer'],['L',2,'◀','curseur à gauche'],['R',2,'▶','curseur à droite'],['next',2,'Suivant'],['ok',2,'Valider'],['x',2,'Fermer']];
-  $('kk').innerHTML=K.map(k=>`<button type="button" data-k="${k[0]}" class="${['','fn','ac'][k[1]||0]}" ${k[3]?`aria-label="${k[3]}"`:''} ${k[0]==='next'&&fields().length<2||cur().t==='hist'&&k[1]===1&&k[0]!=='del'?'disabled':''}>${k[2]||k[0]}</button>`).join('');
+  $('kk').innerHTML=K.map(k=>`<button type="button" data-k="${k[0]}" class="${['','fn','ac'][k[1]||0]}" ${k[3]?`aria-label="${k[3]}"`:''} ${k[0]==='next'&&fields().length<2||cur().t==='hist'&&k[1]===1&&k[0]!=='del'?'aria-disabled="true"':''}>${k[2]||k[0]}</button>`).join('');
   $('kp').hidden=false;kd();const h=$('kp').offsetHeight;document.body.style.paddingBottom=h+'px';
   requestAnimationFrame(()=>{const b=e.target.getBoundingClientRect(),o=b.bottom+16-(innerHeight-h);if(o>0)scrollBy(0,o);else if(b.top<8)scrollBy(0,b.top-24)})});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(F&&document.activeElement!==F)kclose()},0));
 document.addEventListener('input',e=>{if(e.target===F)kd()});
 $('kp').onpointerdown=$('kp').onmousedown=e=>e.preventDefault();
-$('kk').onclick=e=>{const B=e.target.closest('button');if(!B||!F)return;const k=B.dataset.k,f=F;let a=f.selectionStart??f.value.length,b=f.selectionEnd??a;
+$('kk').onclick=e=>{const B=e.target.closest('button');if(!B||!F||B.getAttribute('aria-disabled'))return;const k=B.dataset.k,f=F;let a=f.selectionStart??f.value.length,b=f.selectionEnd??a;
   if(k==='x'){f.blur();kclose();return}
   if(k==='ok'){f.blur();kclose();$('q').querySelector('.in button.main')?.click();return}
   if(k==='next'){const L=fields(),i=L.indexOf(f),R=[...L.slice(i+1),...L.slice(0,i)];(R.find(x=>!x.value.trim())||R[0]).focus();return}
@@ -475,15 +484,16 @@ $('kk').onclick=e=>{const B=e.target.closest('button');if(!B||!F)return;const k=
   if(k==='del'){if(a===b){const w=/ parmi $/.exec(f.value.slice(0,a));a=Math.max(0,a-(w?7:1))}f.setRangeText('',a,b,'end')}else f.setRangeText(k,a,b,'end');
   f.dispatchEvent(new Event('input',{bubbles:true}))};
 let sure=0;$('re').onclick=()=>{if(!sure){$('re').textContent='Confirmer : tout effacer';sure=setTimeout(()=>{sure=0;$('re').textContent='Tout recommencer'},4000);return}
-  clearTimeout(sure);sure=0;$('re').textContent='Tout recommencer';S={v:3,i:0,max:0,r:{}};save();show()};
+  clearTimeout(sure);sure=0;$('re').textContent='Tout recommencer';S={v:4,i:0,max:0,r:{}};save();show()};
 $('sk').onclick=()=>next();
 /* le mode professeur ne touche pas à la progression de l'élève */
 let eleve=null;
 function mode(){if(prof){prof=false;S=JSON.parse(eleve);save();show()}else{eleve=JSON.stringify(S);prof=true;nav()}$('pm').hidden=!prof}
 let taps=0,tt=0;$('ti').onclick=()=>{clearTimeout(tt);tt=setTimeout(()=>taps=0,1500);if(++taps>=5){taps=0;mode()}};
 function start(d){
-  if(!d||d.v!==3)try{d=JSON.parse(localStorage.getItem(KEY))}catch{}
-  if(d&&d.v===3&&d.r&&Number.isInteger(d.i)&&d.i>=0&&d.i<=Q.length){S=d;if(!(S.far>=S.i))S.far=Math.max(S.i,S.max>5?Q.length:Q.findIndex(q=>q.s===S.max))}
+  if(!d||!(d.v>2))try{d=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(d&&d.v===3&&d.r){const u=i=>i>3?i+1:i;d={...d,v:4,i:u(d.i),far:u(d.far??d.i),r:Object.fromEntries(Object.entries(d.r).map(([k,x])=>[u(+k),x]))}}
+  if(d&&d.v===4&&d.r&&Number.isInteger(d.i)&&d.i>=0&&d.i<=Q.length){S=d;if(!(S.far>=S.i))S.far=Math.max(S.i,S.max>5?Q.length:Q.findIndex(q=>q.s===S.max))}
   if(prof){prof=false;mode()}show();const ro=new ResizeObserver(()=>{const r=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);pal();place();draw()});ro.observe(cv);const repaint=()=>{pal();draw()};matchMedia('(prefers-color-scheme:dark)').addEventListener('change',repaint);const mo=new MutationObserver(repaint);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   Promise.all(['','700 ','italic '].map(w=>document.fonts?.load(w+"16px 'Old Standard TT'"))).then(draw);
 }
