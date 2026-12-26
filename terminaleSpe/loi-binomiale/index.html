@@ -65,10 +65,11 @@ sup{line-height:0}
 .hi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:10px}
 .hi label{font-size:17px;font-style:italic;text-align:center}.hi input{width:100%;padding:0 2px;text-align:center}
 #his{margin-top:22px;border:4px double var(--ink);padding:14px 16px 4px}#his h2{font-style:italic;color:var(--red)}#his h2+p::first-letter{float:left;font-size:58px;line-height:.82;padding:4px 7px 0 0;color:var(--red)}
+.rv{font-size:21px;font-weight:400;font-style:italic;color:var(--red);margin:14px 0 4px}#rl{margin-bottom:16px}
 .pri{border:1px solid var(--ink);padding:12px 14px 2px;margin-bottom:14px}.pri p{margin-bottom:10px}.pri b{font-weight:400;font-style:italic;color:var(--red)}
 #mv{flex-wrap:nowrap}#mv button{flex:1 1 auto;padding-inline:8px;border-color:var(--ink)}#acq{margin-top:22px;border-top:4px double var(--ink);padding-top:12px}#acq ul{margin:0;padding-left:22px;list-style:'§ '}#acq li{margin-bottom:8px}
 .set label{display:flex;justify-content:space-between}.set output{font-weight:800}
-.ck{display:flex;align-items:center;gap:10px;min-height:46px}.ck input{width:22px;height:22px;min-height:0;accent-color:var(--btn)}
+.ck{display:flex;align-items:center;gap:10px;min-height:46px}.ck input{flex:none;width:22px;height:22px;min-height:0;accent-color:var(--btn)}
 .fo{font-size:21px;line-height:2.9}.fo select{padding:0 4px}
 .low{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}.low button{border-color:var(--line);font-weight:400}
 </style>
@@ -311,12 +312,13 @@ function settled(){const q=cur();if(done||free)return;
 function win(){finish('Exact.')}
 function finish(title){
   const q=cur();if(done)return;done=true;kclose();
-  if(graded(q)&&!(S.i in S.r))S.r[S.i]=miss?(miss>1?0:2):1;
+  if(graded(q)){if(!(S.i in S.r))S.r[S.i]=miss?(miss>1?0:2):1;else if(S.r[S.i]===0&&!miss)S.vu={...S.vu,[S.i]:1}}
+  const enc=revoir&&arevoir(S.i);
   const txt=typeof q.ok==='function'?q.ok():q.ok;
   if(!graded(q))title='C\'est fait.';else if(miss)title=(miss>1?'Exact, avec l\'aide.':'Exact, au deuxième essai.');
   const ko=q.t==='mcq'?`<p style="margin-bottom:4px"><strong>Pourquoi pas les autres réponses ?</strong></p><ul class="ko">${q.o.filter(o=>o[1]!==1).map(o=>`<li>« ${o[0]} » : ${o[2]}</li>`).join('')}</ul>`:'';
-  fb(`<p><b>${title}</b>${txt}</p>${ko}<button class="main" id="nx">${S.i===Q.length-1?'Voir le bilan':Q[S.i+1].s>q.s?'Ajouter la pièce suivante':'Continuer'}</button>`);
-  $('nx').onclick=next;lock();if(q.t==='trace')$('drop').innerHTML='';if(q.link)link();S.done=S.i;acquis();save();draw();
+  fb(`<p><b>${title}</b>${txt}</p>${ko}${revoir?`<p>${enc?'Cette question reste dans « À revoir » : pour l\'enlever, il faut la réussir du premier coup.':'Réussie du premier coup : cette question quitte la liste « À revoir ».'}</p>`:''}${enc?'<button id="rf">Refaire la question</button> ':''}<button class="main" id="nx">${revoir?'Retour au bilan':S.i===Q.length-1?'Voir le bilan':Q[S.i+1].s>q.s?'Ajouter la pièce suivante':'Continuer'}</button>`);
+  $('nx').onclick=revoir?()=>jump(Q.length):next;if(enc)$('rf').onclick=()=>jump(S.i,true);lock();if(q.t==='trace')$('drop').innerHTML='';if(q.link)link();S.done=S.i;acquis();save();draw();
 }
 function lock(){for(const e of document.querySelectorAll('#q .in button,#q .in input:not(#fo),#q .in select,#ov input,#ov button'))e.disabled=true}
 function fb(h){$('fb').innerHTML=sp(h);if(!(done&&cur().link))$('fb').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})}
@@ -340,11 +342,14 @@ function hint(msg){const q=cur();
 function next(){S.i++;if(S.i<Q.length)S.max=Math.max(S.max,Q[S.i].s);else S.max=6;S.far=Math.max(S.far||0,S.i);save();show(true);if(innerWidth<760)scrollTo({top:0,behavior:calm?'auto':'smooth'})}
 const NM=['Observer le clou','Nommer l\'expérience','Trouver p','Numéroter les cases','Comprendre le numéro','Parier','Compléter l\'arbre','Valeurs de X et probabilités','Calculer P(X = 1)','Vérifier avec 100 billes','Expliquer le résultat','Repérer les feuilles','Replier l\'arbre','Comprendre le regroupement','Reconnaître la loi','Tracer les chemins','Compter tous les chemins','Trouver la règle','Écrire la notation','Probabilité d\'un chemin','Comparer deux chemins','Calculer P(X = 3)','Écrire la formule','Prévoir l\'histogramme','Lâcher 1 000 billes','Expliquer les écarts'];
 const first=s=>Q.findIndex(q=>q.s===s),far=()=>prof?Q.length:S.far;
-function jump(i){S.i=i;save();show();scrollTo({top:0})}
+/* une question faite avec l'aide reste à revoir tant qu'elle n'est pas réussie du premier coup */
+let revoir=false;
+function arevoir(i){return S.r[i]===0&&!S.vu?.[i]}
+function jump(i,rv=false){revoir=rv;S.i=i;save();show();scrollTo({top:0})}
 function goto(s){const f=S.far<Q.length?Q[S.far].s:6;jump(s===f&&(free||Q[S.i].s!==s)?S.far:first(s))}
 function menu(){
   $('dc').innerHTML=`<div class="hd"><h2 style="margin:0">Menu</h2><button id="dx">Fermer</button></div><p style="margin:8px 0">Touchez une question pour la revoir ou la refaire. Votre progression et votre bilan sont conservés.</p>${S.i<S.far?`<button class="main" data-i="${S.far}" style="width:100%">Reprendre où j'en étais</button>`:''}`
-   +STEPS.map((x,s)=>{const L=Q.map((q,i)=>i).filter(i=>Q[i].s===s&&i<=far());return`<h3 class="${L.length?'':'no'}">Étape ${ROM[s]}. ${x}${L.length?'':' (à débloquer)'}</h3><div class="l">${L.map(i=>`<button data-i="${i}" ${i===S.i?'aria-current="true"':''}>${NM[i]}<small>${i<S.far?({1:'1er essai',2:'2e essai',0:'avec l\'aide'})[S.r[i]]||'fait':i===S.far?'en cours':''}</small></button>`).join('')}</div>`}).join('')
+   +STEPS.map((x,s)=>{const L=Q.map((q,i)=>i).filter(i=>Q[i].s===s&&i<=far());return`<h3 class="${L.length?'':'no'}">Étape ${ROM[s]}. ${x}${L.length?'':' (à débloquer)'}</h3><div class="l">${L.map(i=>`<button data-i="${i}" ${i===S.i?'aria-current="true"':''}>${NM[i]}<small>${i<S.far?(S.vu?.[i]?'revue':({1:'1er essai',2:'2e essai',0:'avec l\'aide'})[S.r[i]])||'fait':i===S.far?'en cours':''}</small></button>`).join('')}</div>`}).join('')
    +(far()>=Q.length?`<h3>Fin</h3><div class="l"><button data-i="${Q.length}">Bilan et planche libre</button></div>`:'');
   $('dl').showModal();$('dl').scrollTop=0}
 $('mn').onclick=()=>{kclose();menu()};
@@ -442,15 +447,15 @@ function place(){if(!W)return;const q=cur(),{X,Y,dx,dy}=geo();
     e.style.left=x+'px';e.style.top=y+'px';e.style.width=w+'px';e.style.height='40px'});
   if(q.t==='peg')for(const e of ov.children){e.style.left=X(+e.dataset.i,+e.dataset.j)+'px';e.style.top=Y(+e.dataset.i)+'px';e.style.height=Math.min(44,dy-8)+'px'}}
 function end(){
-  const G=Q.map((q,i)=>i).filter(i=>graded(Q[i])),c=v=>G.filter(i=>S.r[i]===v).length,rev=[...new Set(G.filter(i=>S.r[i]===0).map(i=>Q[i].s))];
+  const G=Q.map((q,i)=>i).filter(i=>graded(Q[i])),c=v=>G.filter(i=>S.r[i]===v).length,rev=G.filter(arevoir),nv=G.filter(i=>S.r[i]===0&&S.vu?.[i]).length;
   n=4;p=.7;C=Array(5).fill(0);balls=[];queue=0;
   $('fig').textContent='La planche de Galton.';
-  $('q').innerHTML=`<h2>Vous avez construit une planche de Galton</h2><p>Réussies au premier essai : <b>${c(1)} sur ${G.length}</b><br>Au deuxième essai : ${c(2)}<br>Avec l'aide : ${c(0)}</p>${rev.length?`<p>À revoir : ${rev.map(s=>`étape ${ROM[s]} (${STEPS[s].toLowerCase()})`).join(', ')}.</p>`:''}
-<p>Elle est maintenant à vous : changez <i>n</i> et <i>p</i>, puis lâchez des billes.</p>
+  $('q').innerHTML=`<h2>Vous avez construit une planche de Galton</h2><p>Réussies au premier essai : <b>${c(1)} sur ${G.length}</b><br>Au deuxième essai : ${c(2)}<br>Avec l'aide : ${c(0)}${nv?`, dont ${nv} revue${nv>1?'s':''} depuis`:''}</p>${rev.length?`<h3 class="rv">À revoir</h3><p>Touchez une question pour la refaire. Réussie du premier coup, elle quitte cette liste.</p><div class="op" id="rl">${rev.map(i=>`<button data-i="${i}"><i>Étape ${ROM[Q[i].s]}.</i> ${NM[i]}</button>`).join('')}</div>`:nv?'<p><b>Plus rien à revoir : toutes les questions faites avec l\'aide ont été réussies du premier coup.</b></p>':''}
+<p>La planche est maintenant à vous : changez <i>n</i> et <i>p</i>, puis lâchez des billes.</p>
 <div class="set"><label for="n"><span>Rangées <i>n</i></span><output id="no"></output></label><input type="range" id="n" min="1" max="16" value="4"><label for="p"><span>Probabilité <i>p</i> d'aller à droite</span><output id="po"></output></label><input type="range" id="p" min="0.05" max="0.95" step="0.05" value="0.7">
-<label class="ck" style="justify-content:flex-start"><input type="checkbox" id="ex" checked>Effectifs prévus par la formule, en rouge</label><label class="ck" style="justify-content:flex-start"><input type="checkbox" id="pa">Nombre de chemins sur les clous (<i>n</i> ≤ 9)</label></div>`;
+<label class="ck" style="justify-content:flex-start"><input type="checkbox" id="ex" checked><span>Effectifs prévus par la formule, en rouge</span></label><label class="ck" style="justify-content:flex-start"><input type="checkbox" id="pa"><span>Nombre de chemins sur les clous (<i>n</i> ≤ 9)</span></label></div>`;
   exp=true;pasF=false;const up=()=>{n=+$('n').value;p=Math.round($('p').value*100)/100;$('no').textContent=n;$('po').textContent=fr(p,2);$('pa').disabled=n>9;clear()};
-  $('n').oninput=$('p').oninput=up;$('ex').onchange=e=>{exp=e.target.checked;wake();draw()};$('pa').onchange=e=>{pasF=e.target.checked;draw()};up();drops();nav();acquis();
+  $('n').oninput=$('p').oninput=up;$('ex').onchange=e=>{exp=e.target.checked;wake();draw()};$('pa').onchange=e=>{pasF=e.target.checked;draw()};up();if($('rl'))$('rl').onclick=e=>{const b=e.target.closest('button');if(b)jump(+b.dataset.i,true)};drops();nav();acquis();
 }
 let old=0;
 /* tracer un chemin en touchant les clous, ou en glissant de clou en clou */
