@@ -1,6 +1,6 @@
 /* Page de cahier : encre violette, réglure lavande, marge rouge.
    L'accueil est une droite graduée de la 6e à la Terminale. */
-@font-face{font-family:"Bricolage";src:url("bricolage.woff2") format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Bricolage";src:url("polices/bricolage-grotesque-latin-wght-normal.woff2") format("woff2");font-weight:200 800;font-display:swap}
 :root{--papier:#fff;--encre:#2b1f6b;--texte:#29263b;--gris:#686479;--reglure:#d9d5ee;--marge:#e0405e;--survol:#f1effa}
 *{box-sizing:border-box}
 body{margin:0;background:var(--papier);color:var(--texte);font:400 1.0625rem/1.5 "Bricolage",system-ui,sans-serif}

@@ -14,7 +14,19 @@ const CATALOGUE = [
 
   { dossier: "6e", niveau: "6e", matiere: "Physique-chimie", chapitres: [] },
 
-  { dossier: "3e", niveau: "3e", matiere: "Mathématiques", chapitres: [] },
+  { dossier: "3e", niveau: "3e", matiere: "Mathématiques", chapitres: [
+    { titre: "Statistiques", ressources: [
+      { titre: "Cours",
+        description: "Moyenne, médiane, étendue, classes et histogrammes (PDF à imprimer).",
+        lien: "3e/statistiques/Sequence_06_Statistiques.pdf" },
+      { titre: "Cours pour iPad",
+        description: "Le même cours, avec des zones à remplir (PDF).",
+        lien: "3e/statistiques/Sequence_06_Statistiques_iPad.pdf" },
+      { titre: "Fiche d'exercices",
+        description: "Neuf exercices, dont des exercices de brevet (PDF).",
+        lien: "3e/statistiques/Fiche_ex_statistiques.pdf" },
+    ]},
+  ]},
 
   { dossier: "seconde", niveau: "2de", matiere: "Mathématiques", chapitres: [
     { titre: "Translations et vecteurs", ressources: [
@@ -24,6 +36,14 @@ const CATALOGUE = [
       { titre: "Correction de l'exercice 17",
         description: "Translations et milieux, correction animée pas à pas.",
         lien: "vecteurs/chapitre1/exercice17.html" },
+    ]},
+    { titre: "Notion de fonction", ressources: [
+      { titre: "Cours",
+        description: "Le cours du chapitre (PDF à imprimer).",
+        lien: "seconde/fonctions/Notion_de_fonction.pdf" },
+      { titre: "Cours pour iPad",
+        description: "Le même cours, avec des zones à remplir (PDF).",
+        lien: "seconde/fonctions/Notion_de_fonction_iPad.pdf" },
     ]},
   ]},
 
