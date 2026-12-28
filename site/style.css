@@ -1,0 +1,47 @@
+/* Page de cahier : encre violette, réglure lavande, marge rouge.
+   L'accueil est une droite graduée de la 6e à la Terminale. */
+@font-face{font-family:"Bricolage";src:url("bricolage.woff2") format("woff2");font-weight:200 800;font-display:swap}
+:root{--papier:#fff;--encre:#2b1f6b;--texte:#29263b;--gris:#686479;--reglure:#d9d5ee;--marge:#e0405e;--survol:#f1effa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papier);color:var(--texte);font:400 1.0625rem/1.5 "Bricolage",system-ui,sans-serif}
+h1,h2,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+h1{color:var(--encre);font-weight:750;font-size:clamp(2.4rem,7vw,4.5rem);line-height:1;letter-spacing:-.03em}
+a{color:var(--encre);text-underline-offset:.18em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:3px}
+a:focus-visible{outline:3px solid var(--marge);outline-offset:3px}
+
+/* Accueil */
+.accueil main{max-width:1240px;margin:auto;padding:clamp(2rem,9vh,6rem) 1.5rem 3rem}
+.axe{position:relative;display:grid;grid-template-columns:.8fr .4fr .4fr .9fr 1fr 1.15fr 1.15fr;margin-top:clamp(3rem,10vh,6rem);border-top:3px solid var(--encre)}
+.axe::after{content:"";position:absolute;right:-2px;top:-9px;width:12px;height:12px;border:solid var(--encre);border-width:3px 3px 0 0;transform:rotate(45deg)}
+.grad{position:relative;padding:1.4rem .8rem 0 0}
+.grad::before{content:"";position:absolute;left:0;top:-14px;width:3px;height:25px;background:var(--marge)}
+.grad.vide::before{background:var(--encre);height:13px;top:-8px}
+.grad h2{color:var(--encre);font-size:2rem;font-weight:700;line-height:1.1;margin-bottom:.8rem}
+.grad li a,.attente{display:block;padding:.55rem 0;line-height:1.25}
+.grad li a{font-weight:650}
+.attente{color:var(--gris)}
+small{display:block;font-size:.875rem;font-weight:400;color:var(--gris);margin-top:.1rem}
+
+/* Page de classe */
+.classe main{max-width:52rem;margin-left:clamp(1.6rem,14vw,12rem);padding:2.5rem 1.25rem 4rem clamp(1.1rem,3vw,2.5rem);border-left:2px solid var(--marge);min-height:100vh}
+.retour{display:inline-block;padding:.5rem 0;margin-bottom:1.5rem}
+.matiere{font-size:1.35rem;margin-top:.4rem}
+section{margin-top:2.75rem}
+section h2{color:var(--encre);font-size:1.5rem;font-weight:700;line-height:1.2;padding-bottom:.5rem;border-bottom:1px solid var(--reglure)}
+.ressources li{position:relative;padding:.9rem 0;border-bottom:1px solid var(--reglure)}
+.ressources li:hover{background:var(--survol)}
+.ressources a{font-size:1.15rem;font-weight:650}
+.ressources a::after{content:"";position:absolute;inset:0}
+.ressources p{max-width:60ch}
+
+@media (max-width:860px){
+  .axe{display:block;margin-top:2.5rem;border-top:0;border-left:3px solid var(--encre);margin-left:8px;padding-bottom:1rem}
+  .axe::after{right:auto;left:-7.5px;top:auto;bottom:-2px;transform:rotate(135deg)}
+  .grad{padding:0 0 1.6rem 1.6rem;display:grid;grid-template-columns:4.2rem 1fr}
+  .grad::before{left:-14px;top:1.05rem;width:25px;height:3px}
+  .grad.vide{height:1.6rem;padding:0}
+  .grad.vide::before{left:-8px;top:.3rem;width:13px;height:3px}
+  .grad li a,.attente{padding:.5rem 0}
+}
