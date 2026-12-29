@@ -140,7 +140,7 @@ const CATALOGUE = [
     ]},
     { titre: "Combinatoire et dénombrement", ressources: [
       { titre: "Cours", lien: "terminaleSpe/combinatoire/Combinatoire.pdf", ipad: "terminaleSpe/combinatoire/Combinatoire_iPad.pdf" },
-      { titre: "Fiche d'exercices", lien: "terminaleSpe/combinatoire/Exercices_combinatoire.pdf" },
+      { titre: "Fiche d'exercices", lien: "terminaleSpe/combinatoire/Exercices_combinatoire.pdf", corrige: "terminaleSpe/combinatoire/Exercices_combinatoire_corrige.pdf" },
     ]},
     { titre: "Devoirs maison", ressources: [
       { titre: "DM 1", lien: "terminaleSpe/dm/DM1.pdf", corrige: "terminaleSpe/dm/DM1_corrige.pdf" },
