@@ -135,6 +135,7 @@ const CATALOGUE = [
     ]},
     { titre: "Loi binomiale", ressources: [
       { titre: "Cours", lien: "terminaleSpe/loi-binomiale/Loi_binomiale.pdf", ipad: "terminaleSpe/loi-binomiale/Loi_binomiale_iPad.pdf" },
+      { titre: "Fiche d'exercices", lien: "terminaleSpe/loi-binomiale/Exercices_loi_binomiale.pdf" },
       { titre: "La planche à débloquer", description: "Construire la planche de Galton étape par étape, en répondant aux questions.", lien: "terminaleSpe/loi-binomiale/" },
     ]},
     { titre: "Devoirs maison", ressources: [
