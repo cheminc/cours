@@ -19,11 +19,11 @@ const CATALOGUE = [
   { dossier: "3e", niveau: "3e", matiere: "Mathématiques", chapitres: [
     { titre: "Nombres rationnels", ressources: [
       { titre: "Cours, partie 1", lien: "3e/rationnels/Nombres_rationnels.pdf", ipad: "3e/rationnels/Nombres_rationnels_iPad.pdf" },
-      { titre: "Fiche d'exercices", lien: "3e/rationnels/Exercices_rationnels.pdf" },
+      { titre: "Fiche d'exercices", lien: "3e/rationnels/Exercices_rationnels.pdf", corrige: "3e/rationnels/Exercices_rationnels_corrige.pdf" },
     ]},
     { titre: "Théorème de Pythagore", ressources: [
       { titre: "Cours", description: "Le théorème et sa réciproque.", lien: "3e/pythagore/Pythagore_et_reciproque_de_Pythagore.pdf", ipad: "3e/pythagore/Pythagore_et_reciproque_de_Pythagore_iPad.pdf" },
-      { titre: "Fiche d'exercices", lien: "3e/pythagore/Fiche_ex_pythagore.pdf" },
+      { titre: "Fiche d'exercices", lien: "3e/pythagore/Fiche_ex_pythagore.pdf", corrige: "3e/pythagore/Fiche_ex_pythagore_corrige.pdf" },
       { titre: "Plan de travail, sens direct", lien: "3e/pythagore/Plan_de_travail_sens_direct.pdf", ipad: "3e/pythagore/Plan_de_travail_sens_direct_iPad.pdf" },
       { titre: "Plan de travail, réciproque", lien: "3e/pythagore/Plan_de_travail_reciproque.pdf", ipad: "3e/pythagore/Plan_de_travail_reciproque_iPad.pdf" },
     ]},
@@ -35,11 +35,11 @@ const CATALOGUE = [
     ]},
     { titre: "Notion de fonction", ressources: [
       { titre: "Cours", lien: "3e/fonctions/cours_notion_de_fonction.pdf", ipad: "3e/fonctions/cours_notion_de_fonction_iPad.pdf" },
-      { titre: "Fiche d'exercices", lien: "3e/fonctions/fiche_ex_fonctions.pdf" },
+      { titre: "Fiche d'exercices", lien: "3e/fonctions/fiche_ex_fonctions.pdf", corrige: "3e/fonctions/fiche_ex_fonctions_corrige.pdf" },
     ]},
     { titre: "Probabilités", ressources: [
       { titre: "Cours", lien: "3e/probabilites/cours_probabilites.pdf", ipad: "3e/probabilites/cours_probabilites_iPad.pdf" },
-      { titre: "Fiche d'exercices", lien: "3e/probabilites/fiche_ex_probabilites.pdf" },
+      { titre: "Fiche d'exercices", lien: "3e/probabilites/fiche_ex_probabilites.pdf", corrige: "3e/probabilites/fiche_ex_probabilites_corrige.pdf" },
     ]},
     { titre: "Statistiques", ressources: [
       { titre: "Cours", description: "Moyenne, médiane, étendue, classes et histogrammes.", lien: "3e/statistiques/Sequence_06_Statistiques.pdf", ipad: "3e/statistiques/Sequence_06_Statistiques_iPad.pdf" },
@@ -123,7 +123,7 @@ const CATALOGUE = [
     ]},
     { titre: "Continuité", ressources: [
       { titre: "Cours", lien: "terminaleSpe/continuite/Continuite.pdf", ipad: "terminaleSpe/continuite/Continuite_iPad.pdf" },
-      { titre: "Fiche d'exercices", lien: "terminaleSpe/continuite/Exercices_continuite.pdf" },
+      { titre: "Fiche d'exercices", lien: "terminaleSpe/continuite/Exercices_continuite.pdf", corrige: "terminaleSpe/continuite/Exercices_continuite_corrige.pdf" },
     ]},
     { titre: "Convexité", ressources: [
       { titre: "Cours", lien: "terminaleSpe/convexite/Convexite.pdf", ipad: "terminaleSpe/convexite/Convexite_iPad.pdf" },
@@ -131,7 +131,7 @@ const CATALOGUE = [
     ]},
     { titre: "Vecteurs, droites et plans de l'espace", ressources: [
       { titre: "Cours", lien: "terminaleSpe/espace/cours_vecteurs_espace.pdf", ipad: "terminaleSpe/espace/cours_vecteurs_espace_iPad.pdf" },
-      { titre: "Fiche d'exercices", lien: "terminaleSpe/espace/fiche_ex_vecteurs_espace.pdf" },
+      { titre: "Fiche d'exercices", lien: "terminaleSpe/espace/fiche_ex_vecteurs_espace.pdf", corrige: "terminaleSpe/espace/fiche_ex_vecteurs_espace_corrige.pdf" },
     ]},
     { titre: "Loi binomiale", ressources: [
       { titre: "Cours", lien: "terminaleSpe/loi-binomiale/Loi_binomiale.pdf", ipad: "terminaleSpe/loi-binomiale/Loi_binomiale_iPad.pdf" },
