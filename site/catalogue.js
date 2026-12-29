@@ -29,8 +29,8 @@ const CATALOGUE = [
     ]},
     { titre: "Calcul littéral", ressources: [
       { titre: "Cours", lien: "3e/calcul-litteral/Calcul_litteral.pdf", ipad: "3e/calcul-litteral/Calcul_litteral_iPad.pdf" },
-      { titre: "Plan de travail", description: "Double distributivité.", lien: "3e/calcul-litteral/Plan_de_travail.pdf", ipad: "3e/calcul-litteral/Plan_de_travail_iPad.pdf" },
-      { titre: "Le programme de Jack", lien: "3e/calcul-litteral/Le_programme_de_Jack.pdf" },
+      { titre: "Plan de travail", description: "Double distributivité.", lien: "3e/calcul-litteral/Plan_de_travail.pdf", ipad: "3e/calcul-litteral/Plan_de_travail_iPad.pdf", corrige: "3e/calcul-litteral/Plan_de_travail_corrige.pdf" },
+      { titre: "Le programme de Jack", lien: "3e/calcul-litteral/Le_programme_de_Jack.pdf", corrige: "3e/calcul-litteral/Le_programme_de_Jack_corrige.pdf" },
       { titre: "Programme de calculs", lien: "3e/calcul-litteral/Programme_de_calculs.pdf" },
     ]},
     { titre: "Notion de fonction", ressources: [
