@@ -1,48 +1,53 @@
-/* Page de cahier : encre violette, réglure lavande, marge rouge.
-   L'accueil est une droite graduée de la 6e à la Terminale. */
-@font-face{font-family:"Bricolage";src:url("polices/bricolage-grotesque-latin-wght-normal.woff2") format("woff2");font-weight:200 800;font-display:swap}
-:root{--papier:#fff;--encre:#2b1f6b;--texte:#29263b;--gris:#686479;--reglure:#d9d5ee;--marge:#e0405e;--survol:#f1effa}
+/* La gravure : planche de traité scientifique, noir et blanc, hachures,
+   et le rouge réservé à ce qui compte. */
+@font-face{font-family:"Old Standard TT";src:url("polices/old-standard-tt-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Old Standard TT";src:url("polices/old-standard-tt-latin-700-normal.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Old Standard TT";src:url("polices/old-standard-tt-latin-400-italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+:root{--encre:#111;--rouge:#b3201b;color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;background:var(--papier);color:var(--texte);font:400 1.0625rem/1.5 "Bricolage",system-ui,sans-serif}
-h1,h2,p,ul,ol{margin:0;padding:0}
-ul,ol{list-style:none}
-h1{color:var(--encre);font-weight:750;font-size:clamp(2.4rem,7vw,4.5rem);line-height:1;letter-spacing:-.03em}
-a{color:var(--encre);text-underline-offset:.18em;text-decoration-thickness:1px}
-a:hover{text-decoration-thickness:3px}
-a:focus-visible{outline:3px solid var(--marge);outline-offset:3px}
+body{margin:0;padding:clamp(8px,2vw,24px);background:#fff;color:var(--encre);font:400 1.1875rem/1.4 "Old Standard TT","Times New Roman",serif;-webkit-text-size-adjust:100%}
+h1,h2,p,ul{margin:0;padding:0}
+ul{list-style:none}
+a{color:var(--encre)}
+a:hover{color:var(--rouge)}
+a:focus-visible{outline:3px solid var(--rouge);outline-offset:3px}
+main{max-width:1240px;min-height:calc(100vh - 2*clamp(8px,2vw,24px));margin:auto;border:3px double var(--encre);padding:clamp(20px,3.4vw,44px) clamp(14px,3.6vw,48px)}
+h1{font-weight:400;font-size:clamp(2.3rem,5.4vw,4.1rem);line-height:1.05}
+.figure svg{display:block;width:100%;height:auto}
 
 /* Accueil */
-.accueil main{max-width:1240px;margin:auto;padding:clamp(2rem,9vh,6rem) 1.5rem 3rem}
-.axe{position:relative;display:grid;grid-template-columns:.8fr .4fr .4fr .9fr 1fr 1.15fr 1.15fr;margin-top:clamp(3rem,10vh,6rem);border-top:3px solid var(--encre)}
-.axe::after{content:"";position:absolute;right:-2px;top:-9px;width:12px;height:12px;border:solid var(--encre);border-width:3px 3px 0 0;transform:rotate(45deg)}
-.grad{position:relative;padding:1.4rem .8rem 0 0}
-.grad::before{content:"";position:absolute;left:0;top:-14px;width:3px;height:25px;background:var(--marge)}
-.grad.vide::before{background:var(--encre);height:13px;top:-8px}
-.grad h2{color:var(--encre);font-size:2rem;font-weight:700;line-height:1.1;margin-bottom:.8rem}
-.grad li a,.attente{display:block;padding:.55rem 0;line-height:1.25}
-.grad li a{font-weight:650}
-.attente{color:var(--gris)}
-small{display:block;font-size:.875rem;font-weight:400;color:var(--gris);margin-top:.1rem}
+.accueil h1{text-align:center;margin-bottom:clamp(20px,3vw,34px)}
+.planches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:clamp(14px,2vw,24px)}
+.planches a{display:block;height:100%;border:1px solid var(--encre);padding:20px 20px 16px;text-decoration:none}
+.planches a:hover{color:var(--encre);outline:2px solid var(--encre);outline-offset:-1px}
+.planches a:focus-visible{outline:3px solid var(--rouge);outline-offset:3px}
+.legende{border-top:1px solid var(--encre);margin-top:16px;padding-top:10px}
+.planches h2{font-size:1.8rem;line-height:1.1}
+.planches p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px}
+.avenir{margin-top:28px;text-align:center;font-style:italic;font-size:1.125rem}
 
 /* Page de classe */
-.classe main{max-width:52rem;margin-left:clamp(1.6rem,14vw,12rem);padding:2.5rem 1.25rem 4rem clamp(1.1rem,3vw,2.5rem);border-left:2px solid var(--marge);min-height:100vh}
-.retour{display:inline-block;padding:.5rem 0;margin-bottom:1.5rem}
-.matiere{font-size:1.35rem;margin-top:.4rem}
-section{margin-top:2.75rem}
-section h2{color:var(--encre);font-size:1.5rem;font-weight:700;line-height:1.2;padding-bottom:.5rem;border-bottom:1px solid var(--reglure)}
-.ressources li{position:relative;padding:.9rem 0;border-bottom:1px solid var(--reglure)}
-.ressources li:hover{background:var(--survol)}
-.ressources .principal{font-size:1.15rem;font-weight:650}
-.ressources .principal::after{content:"";position:absolute;inset:0}
-.ressources p{max-width:60ch}
-.plus a{position:relative;z-index:1;display:inline-block;padding:.35rem 0;margin-right:1.5rem;font-size:1rem}
-
-@media (max-width:860px){
-  .axe{display:block;margin-top:2.5rem;border-top:0;border-left:3px solid var(--encre);margin-left:8px;padding-bottom:1rem}
-  .axe::after{right:auto;left:-7.5px;top:auto;bottom:-2px;transform:rotate(135deg)}
-  .grad{padding:0 0 1.6rem 1.6rem;display:grid;grid-template-columns:4.2rem 1fr}
-  .grad::before{left:-14px;top:1.05rem;width:25px;height:3px}
-  .grad.vide{height:1.6rem;padding:0}
-  .grad.vide::before{left:-8px;top:.3rem;width:13px;height:3px}
-  .grad li a,.attente{padding:.5rem 0}
+.retour{display:inline-block;padding:9px 0}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 32px;border-bottom:1px solid var(--encre);margin-bottom:30px;padding-bottom:18px}
+header .figure{flex:0 1 250px}
+h1 small{display:block;font-size:.46em;line-height:1.25;font-style:italic;margin-top:.2em}
+.table{columns:2 400px;column-gap:56px}
+.table section{break-inside:avoid;margin-bottom:28px}
+.table h2{font-size:1.65rem;line-height:1.2;margin-bottom:2px}
+.table h2 span{font-weight:400}
+.table li{display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:10px}
+.table .principal{flex:0 1 auto;max-width:calc(100% - 9.2rem);padding:8px 0;font-size:1.3rem;line-height:1.25;text-decoration:none}
+.table .principal:hover{text-decoration:underline;text-underline-offset:.18em}
+.points{flex:1 1 16px;border-bottom:2px dotted var(--encre);margin-bottom:15px}
+.plus,.genre{flex:none;padding:9px 0;font-style:italic;line-height:1.25}
+.plus{color:var(--rouge);text-underline-offset:.18em}
+.table li p{flex:1 0 100%;margin:-6px 0 6px;font-size:1.0625rem;line-height:1.35}
+@media (max-width:560px){
+  header .figure{flex-basis:130px}
+  .planches a{display:flex;align-items:center;gap:16px;padding:12px}
+  .planches .figure{flex:0 0 40%}
+  .legende{flex:1;border:0;margin:0;padding:0}
+  .planches h2{font-size:1.6rem}
+  .planches p{display:block}
+  .planches em{display:block}
 }

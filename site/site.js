@@ -1,11 +1,12 @@
-/* Construit l'accueil et les pages de classe à partir de catalogue.js.
-   La racine du site est déduite de l'adresse de ce script : aucun nom de
-   domaine ni de dossier n'est écrit en dur. */
+/* Construit l'accueil et les pages de classe à partir de catalogue.js et
+   figures.js. La racine du site est déduite de l'adresse de ce script :
+   aucun nom de domaine ni de dossier n'est écrit en dur. */
 (() => {
   const racine = new URL("../", document.currentScript.src);
-  const NIVEAUX = ["6e", "5e", "4e", "3e", "2de", "1re", "Tle"];
   const NOMS = { "6e": "Sixième", "5e": "Cinquième", "4e": "Quatrième", "3e": "Troisième",
                  "2de": "Seconde", "1re": "Première", "Tle": "Terminale" };
+  const ROMAINS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII",
+                   "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX"];
 
   function adresse(lien) {
     const u = new URL(lien, racine);
@@ -19,28 +20,26 @@
     e.append(...enfants);
     return e;
   }
+  function figure(dossier) {
+    const f = el("div", { class: "figure" });
+    f.innerHTML = FIGURES[dossier] || "";
+    return f;
+  }
   const nombre = c => c.chapitres.reduce((n, ch) => n + ch.ressources.length, 0);
 
   function accueil(main) {
-    const axe = el("ol", { class: "axe" });
-    for (const n of NIVEAUX) {
-      const classes = CATALOGUE.filter(c => c.niveau === n);
-      const grad = el("li", { class: classes.length ? "grad" : "grad vide" });
-      if (classes.length) {
-        grad.append(el("h2", { "aria-label": NOMS[n] }, n));
-        const liste = el("ul");
-        for (const c of classes) {
-          const k = nombre(c);
-          liste.append(el("li", {}, k
-            ? el("a", { href: adresse(c.dossier + "/") }, c.matiere,
-                el("small", {}, k + (k > 1 ? " ressources" : " ressource")))
-            : el("span", { class: "attente" }, c.matiere, el("small", {}, "rien en ligne"))));
-        }
-        grad.append(liste);
-      } else grad.setAttribute("aria-hidden", "true");
-      axe.append(grad);
+    const grille = el("ul", { class: "planches" });
+    for (const c of CATALOGUE.filter(nombre)) {
+      const k = nombre(c);
+      grille.append(el("li", {}, el("a", { href: adresse(c.dossier + "/") },
+        figure(c.dossier),
+        el("div", { class: "legende" }, el("h2", {}, NOMS[c.niveau]),
+          el("p", {}, el("span", {}, c.matiere), el("em", {}, k + (k > 1 ? " ressources" : " ressource")))))));
     }
-    main.append(el("h1", {}, "Choisis ta classe"), axe);
+    main.append(el("h1", {}, "Mathématiques et sciences"), grille);
+    const vides = CATALOGUE.filter(c => !nombre(c));
+    if (vides.length) main.append(el("p", { class: "avenir" },
+      "À venir : " + vides.map(c => (c.matiere === "SNT" ? c.matiere : c.matiere.toLowerCase()) + " en " + NOMS[c.niveau].toLowerCase()).join(" ; ") + "."));
   }
 
   function classe(main, dossier) {
@@ -48,22 +47,29 @@
     const retour = el("a", { class: "retour", href: adresse("./") }, "Toutes les classes");
     if (!c) { main.append(retour, el("h1", {}, "Classe introuvable")); return; }
     document.title = c.matiere + ", " + NOMS[c.niveau];
-    main.append(retour, el("h1", {}, NOMS[c.niveau]), el("p", { class: "matiere" }, c.matiere));
+    main.append(retour, el("header", {},
+      el("h1", {}, NOMS[c.niveau], el("small", {}, c.matiere)), figure(dossier)));
     if (!nombre(c)) main.append(el("p", {}, "Rien n'est encore en ligne pour cette classe."));
+    const table = el("div", { class: "table" });
+    let n = 0;
     for (const ch of c.chapitres) {
-      const liste = el("ul", { class: "ressources" });
-      for (const r of ch.ressources)
-{
-        const li = el("li", {}, el("a", { class: "principal", href: adresse(r.lien) }, r.titre));
+      // Les devoirs ne sont pas des chapitres : ils ne sont pas numérotés.
+      const num = /^(Devoirs|Brevet|Bac)/.test(ch.titre) ? "" : (ROMAINS[n++] || n) + ". ";
+      const liste = el("ul");
+      for (const r of ch.ressources) {
+        const li = el("li", {}, el("a", { class: "principal", href: adresse(r.lien) }, r.titre),
+                      el("span", { class: "points", "aria-hidden": "true" }));
+        let plus = 0;
+        for (const [cle, texte] of [["ipad", "Version iPad"], ["corrige", "Corrigé"]])
+          if (r[cle]) { plus++; li.append(el("a", { class: "plus", href: adresse(r[cle]),
+            "aria-label": texte + " : " + r.titre + ", " + ch.titre }, texte)); }
+        if (!plus) li.append(el("span", { class: "genre" }, r.lien.endsWith(".pdf") ? "PDF" : "Page web"));
         if (r.description) li.append(el("p", {}, r.description));
-        const plus = el("p", { class: "plus" });
-        for (const [cle, texte] of [["ipad", "Version iPad à remplir"], ["corrige", "Corrigé"]])
-          if (r[cle]) plus.append(el("a", { href: adresse(r[cle]), "aria-label": texte + " : " + r.titre + ", " + ch.titre }, texte));
-        if (plus.childElementCount) li.append(plus);
         liste.append(li);
       }
-      main.append(el("section", {}, el("h2", {}, ch.titre), liste));
+      table.append(el("section", {}, el("h2", {}, el("span", {}, num), ch.titre), liste));
     }
+    main.append(table);
   }
 
   const main = document.querySelector("main");

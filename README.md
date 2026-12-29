@@ -7,6 +7,8 @@ Site statique : des fichiers HTML, sans base de données ni étape de fabricatio
 1. Déposer le fichier dans le dossier de la classe, par exemple `3e/fractions/index.html`.
 2. Ajouter une ligne dans `site/catalogue.js`, le seul fichier à modifier. L'accueil et la page de la classe se mettent à jour seuls.
 
+Les dessins de chaque classe sont dans `site/figures.js`.
+
 Le dépôt est public : n'y mettre aucun nom, note ou photo d'élève.
 
 ## Règles pour que le site reste déplaçable
