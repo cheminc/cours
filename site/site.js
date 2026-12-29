@@ -57,13 +57,16 @@
       const num = /^(Devoirs|Brevet|Bac)/.test(ch.titre) ? "" : (ROMAINS[n++] || n) + ". ";
       const liste = el("ul");
       for (const r of ch.ressources) {
-        const li = el("li", {}, el("a", { class: "principal", href: adresse(r.lien) }, r.titre),
-                      el("span", { class: "points", "aria-hidden": "true" }));
-        let plus = 0;
-        for (const [cle, texte] of [["ipad", "Version iPad"], ["corrige", "Corrigé"]])
-          if (r[cle]) { plus++; li.append(el("a", { class: "plus", href: adresse(r[cle]),
-            "aria-label": texte + " : " + r.titre + ", " + ch.titre }, texte)); }
-        if (!plus) li.append(el("span", { class: "genre" }, r.lien.endsWith(".pdf") ? "PDF" : "Page web"));
+        const versions = el("span", { class: "versions" });
+        for (const [cle, texte] of [["ipad", "Version formulaire"], ["corrige", "Corrigé"]])
+          if (r[cle]) versions.append(el("a", { class: "plus", href: adresse(r[cle]),
+            "aria-label": texte + " : " + r.titre + ", " + ch.titre }, texte));
+        if (!versions.childElementCount)
+          versions.append(el("span", { class: "genre" }, r.lien.endsWith(".pdf") ? "PDF" : "Page web"));
+        const li = el("li", {}, el("div", { class: "ligne" },
+          // Espace insécable avant ? ! : ; pour ne pas les isoler en début de ligne.
+          el("a", { class: "principal", href: adresse(r.lien) }, r.titre.replace(/ ([?!:;])/g, "\u00a0$1")),
+          el("span", { class: "points", "aria-hidden": "true" }), versions));
         if (r.description) li.append(el("p", {}, r.description));
         liste.append(li);
       }

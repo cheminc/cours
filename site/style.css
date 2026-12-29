@@ -35,15 +35,17 @@ h1 small{display:block;font-size:.46em;line-height:1.25;font-style:italic;margin
 .table section{break-inside:avoid;margin-bottom:28px}
 .table h2{font-size:1.65rem;line-height:1.2;margin-bottom:2px}
 .table h2 span{font-weight:400}
-.table li{display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:10px}
-.table .principal{flex:0 1 auto;max-width:calc(100% - 9.2rem);padding:8px 0;font-size:1.3rem;line-height:1.25;text-decoration:none}
+.ligne{display:flex;align-items:flex-end;column-gap:10px}
+.table .principal{flex:0 1 auto;min-width:0;padding:8px 0;font-size:1.3rem;line-height:1.25;text-decoration:none}
 .table .principal:hover{text-decoration:underline;text-underline-offset:.18em}
-.points{flex:1 1 16px;border-bottom:2px dotted var(--encre);margin-bottom:15px}
-.plus,.genre{flex:none;padding:9px 0;font-style:italic;line-height:1.25}
+.points{flex:1 0 16px;border-bottom:2px dotted var(--encre);margin-bottom:15px}
+.versions{flex:none;display:flex;column-gap:14px;white-space:nowrap}
+.plus,.genre{padding:9px 0;font-style:italic;line-height:1.25}
 .plus{color:var(--rouge);text-underline-offset:.18em}
-.table li p{flex:1 0 100%;margin:-6px 0 6px;font-size:1.0625rem;line-height:1.35}
+.table li p{margin:-6px 0 6px;font-size:1.0625rem;line-height:1.35}
 @media (max-width:560px){
   header .figure{flex-basis:130px}
+  .versions{flex-direction:column;align-items:flex-end}
   .planches a{display:flex;align-items:center;gap:16px;padding:12px}
   .planches .figure{flex:0 0 40%}
   .legende{flex:1;border:0;margin:0;padding:0}
