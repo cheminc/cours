@@ -53,7 +53,15 @@
     for (const ch of c.chapitres) {
       const liste = el("ul", { class: "ressources" });
       for (const r of ch.ressources)
-        liste.append(el("li", {}, el("a", { href: adresse(r.lien) }, r.titre), el("p", {}, r.description || "")));
+{
+        const li = el("li", {}, el("a", { class: "principal", href: adresse(r.lien) }, r.titre));
+        if (r.description) li.append(el("p", {}, r.description));
+        const plus = el("p", { class: "plus" });
+        for (const [cle, texte] of [["ipad", "Version iPad à remplir"], ["corrige", "Corrigé"]])
+          if (r[cle]) plus.append(el("a", { href: adresse(r[cle]), "aria-label": texte + " : " + r.titre + ", " + ch.titre }, texte));
+        if (plus.childElementCount) li.append(plus);
+        liste.append(li);
+      }
       main.append(el("section", {}, el("h2", {}, ch.titre), liste));
     }
   }

@@ -32,9 +32,10 @@ section{margin-top:2.75rem}
 section h2{color:var(--encre);font-size:1.5rem;font-weight:700;line-height:1.2;padding-bottom:.5rem;border-bottom:1px solid var(--reglure)}
 .ressources li{position:relative;padding:.9rem 0;border-bottom:1px solid var(--reglure)}
 .ressources li:hover{background:var(--survol)}
-.ressources a{font-size:1.15rem;font-weight:650}
-.ressources a::after{content:"";position:absolute;inset:0}
+.ressources .principal{font-size:1.15rem;font-weight:650}
+.ressources .principal::after{content:"";position:absolute;inset:0}
 .ressources p{max-width:60ch}
+.plus a{position:relative;z-index:1;display:inline-block;padding:.35rem 0;margin-right:1.5rem;font-size:1rem}
 
 @media (max-width:860px){
   .axe{display:block;margin-top:2.5rem;border-top:0;border-left:3px solid var(--encre);margin-left:8px;padding-bottom:1rem}

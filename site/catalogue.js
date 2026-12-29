@@ -7,67 +7,167 @@
    - lien : chemin depuis la racine du site, SANS « / » au début
             et SANS https://… (c'est ce qui rend le site déplaçable).
             Un dossier se termine par « / », un fichier par .html ou .pdf.
+   - description, ipad, corrige : facultatifs. « ipad » et « corrige »
+            sont des chemins, comme « lien ».
    - une classe dont la liste « chapitres » est vide apparaît en gris
      sur l'accueil et devient cliquable dès la première ressource.
    ───────────────────────────────────────────────────────────── */
 const CATALOGUE = [
 
-  { dossier: "6e", niveau: "6e", matiere: "Physique-chimie", chapitres: [] },
+  { dossier: "6e", niveau: "6e", matiere: "Physique-chimie", chapitres: []},
 
   { dossier: "3e", niveau: "3e", matiere: "Mathématiques", chapitres: [
+    { titre: "Nombres rationnels", ressources: [
+      { titre: "Cours, partie 1", lien: "3e/rationnels/Nombres_rationnels.pdf", ipad: "3e/rationnels/Nombres_rationnels_iPad.pdf" },
+      { titre: "Fiche d'exercices", lien: "3e/rationnels/Exercices_rationnels.pdf" },
+    ]},
+    { titre: "Théorème de Pythagore", ressources: [
+      { titre: "Cours", description: "Le théorème et sa réciproque.", lien: "3e/pythagore/Pythagore_et_reciproque_de_Pythagore.pdf", ipad: "3e/pythagore/Pythagore_et_reciproque_de_Pythagore_iPad.pdf" },
+      { titre: "Fiche d'exercices", lien: "3e/pythagore/Fiche_ex_pythagore.pdf" },
+      { titre: "Plan de travail, sens direct", lien: "3e/pythagore/Plan_de_travail_sens_direct.pdf", ipad: "3e/pythagore/Plan_de_travail_sens_direct_iPad.pdf" },
+      { titre: "Plan de travail, réciproque", lien: "3e/pythagore/Plan_de_travail_reciproque.pdf", ipad: "3e/pythagore/Plan_de_travail_reciproque_iPad.pdf" },
+    ]},
+    { titre: "Calcul littéral", ressources: [
+      { titre: "Cours", lien: "3e/calcul-litteral/Calcul_litteral.pdf", ipad: "3e/calcul-litteral/Calcul_litteral_iPad.pdf" },
+      { titre: "Plan de travail", description: "Double distributivité.", lien: "3e/calcul-litteral/Plan_de_travail.pdf", ipad: "3e/calcul-litteral/Plan_de_travail_iPad.pdf" },
+      { titre: "Le programme de Jack", lien: "3e/calcul-litteral/Le_programme_de_Jack.pdf" },
+      { titre: "Programme de calculs", lien: "3e/calcul-litteral/Programme_de_calculs.pdf" },
+    ]},
+    { titre: "Notion de fonction", ressources: [
+      { titre: "Cours", lien: "3e/fonctions/cours_notion_de_fonction.pdf", ipad: "3e/fonctions/cours_notion_de_fonction_iPad.pdf" },
+      { titre: "Fiche d'exercices", lien: "3e/fonctions/fiche_ex_fonctions.pdf" },
+    ]},
+    { titre: "Probabilités", ressources: [
+      { titre: "Cours", lien: "3e/probabilites/cours_probabilites.pdf", ipad: "3e/probabilites/cours_probabilites_iPad.pdf" },
+      { titre: "Fiche d'exercices", lien: "3e/probabilites/fiche_ex_probabilites.pdf" },
+    ]},
     { titre: "Statistiques", ressources: [
-      { titre: "Cours",
-        description: "Moyenne, médiane, étendue, classes et histogrammes (PDF à imprimer).",
-        lien: "3e/statistiques/Sequence_06_Statistiques.pdf" },
-      { titre: "Cours pour iPad",
-        description: "Le même cours, avec des zones à remplir (PDF).",
-        lien: "3e/statistiques/Sequence_06_Statistiques_iPad.pdf" },
-      { titre: "Fiche d'exercices",
-        description: "Neuf exercices, dont des exercices de brevet (PDF).",
-        lien: "3e/statistiques/Fiche_ex_statistiques.pdf" },
+      { titre: "Cours", description: "Moyenne, médiane, étendue, classes et histogrammes.", lien: "3e/statistiques/Sequence_06_Statistiques.pdf", ipad: "3e/statistiques/Sequence_06_Statistiques_iPad.pdf" },
+      { titre: "Fiche d'exercices", description: "Neuf exercices, dont des exercices de brevet.", lien: "3e/statistiques/Fiche_ex_statistiques.pdf" },
+    ]},
+    { titre: "Scratch", ressources: [
+      { titre: "Cours", lien: "3e/scratch/Scratch.pdf" },
+    ]},
+    { titre: "Devoirs surveillés", ressources: [
+      { titre: "DS 1", lien: "3e/ds/DS1.pdf", corrige: "3e/ds/DS1_corrige.pdf" },
+      { titre: "DS Scratch, sujet A", lien: "3e/ds/DS_Scratch_A.pdf", corrige: "3e/ds/DS_Scratch_A_corrige.pdf" },
+      { titre: "DS Scratch, sujet B", lien: "3e/ds/DS_Scratch_B.pdf", corrige: "3e/ds/DS_Scratch_B_corrige.pdf" },
+      { titre: "Brevet blanc", lien: "3e/ds/Brevet_blanc.pdf", corrige: "3e/ds/Brevet_blanc_corrige.pdf" },
     ]},
   ]},
 
   { dossier: "seconde", niveau: "2de", matiere: "Mathématiques", chapitres: [
+    { titre: "Calcul littéral", ressources: [
+      { titre: "Cours", lien: "seconde/calcul-litteral/Calcul_litteral.pdf", ipad: "seconde/calcul-litteral/Calcul_litteral_iPad.pdf" },
+    ]},
+    { titre: "Fractions, puissances et racines carrées", ressources: [
+      { titre: "Cours", lien: "seconde/fractions/Fractions_puissances_racines.pdf", ipad: "seconde/fractions/Fractions_puissances_racines_iPad.pdf" },
+    ]},
     { titre: "Translations et vecteurs", ressources: [
-      { titre: "Atelier Vecteurs",
-        description: "S'entraîner : translations, vecteurs égaux, milieu, somme et relation de Chasles.",
-        lien: "vecteurs/chapitre1/" },
-      { titre: "Correction de l'exercice 17",
-        description: "Translations et milieux, correction animée pas à pas.",
-        lien: "vecteurs/chapitre1/exercice17.html" },
+      { titre: "Cours, chapitre 1", lien: "seconde/vecteurs/Vecteurs_1.pdf", ipad: "seconde/vecteurs/Vecteurs_1_iPad.pdf" },
+      { titre: "Atelier Vecteurs", description: "S'entraîner : translations, vecteurs égaux, milieu, somme et relation de Chasles.", lien: "vecteurs/chapitre1/" },
+      { titre: "Correction de l'exercice 17", description: "Translations et milieux, correction animée pas à pas.", lien: "vecteurs/chapitre1/exercice17.html" },
+    ]},
+    { titre: "Nombres réels", ressources: [
+      { titre: "Cours, chapitre 1", description: "Les ensembles de nombres.", lien: "seconde/nombres-reels/Nombres_reels_1.pdf" },
+      { titre: "Cours, chapitre 2", description: "Intervalles et valeur absolue.", lien: "seconde/nombres-reels/Nombres_reels_2.pdf", ipad: "seconde/nombres-reels/Nombres_reels_2_iPad.pdf" },
     ]},
     { titre: "Notion de fonction", ressources: [
-      { titre: "Cours",
-        description: "Le cours du chapitre (PDF à imprimer).",
-        lien: "seconde/fonctions/Notion_de_fonction.pdf" },
-      { titre: "Cours pour iPad",
-        description: "Le même cours, avec des zones à remplir (PDF).",
-        lien: "seconde/fonctions/Notion_de_fonction_iPad.pdf" },
+      { titre: "Cours", lien: "seconde/fonctions/Notion_de_fonction.pdf", ipad: "seconde/fonctions/Notion_de_fonction_iPad.pdf" },
+    ]},
+    { titre: "Devoirs surveillés", ressources: [
+      { titre: "DS 0, diagnostic", lien: "seconde/ds/DS0.pdf", corrige: "seconde/ds/DS0_corrige.pdf" },
+      { titre: "DS 1, calcul littéral", lien: "seconde/ds/DS1.pdf", corrige: "seconde/ds/DS1_corrige.pdf" },
+      { titre: "DS 1, rattrapage", lien: "seconde/ds/DS1_rattrapage.pdf", corrige: "seconde/ds/DS1_rattrapage_corrige.pdf" },
+      { titre: "DS 2, fractions, puissances et racines", lien: "seconde/ds/DS2.pdf", corrige: "seconde/ds/DS2_corrige.pdf" },
+      { titre: "DS 3, racines et vecteurs", lien: "seconde/ds/DS3.pdf", corrige: "seconde/ds/DS3_corrige.pdf" },
+      { titre: "DS 4, notion de fonction", lien: "seconde/ds/DS4.pdf", corrige: "seconde/ds/DS4_corrige.pdf" },
     ]},
   ]},
 
-  { dossier: "snt", niveau: "2de", matiere: "SNT", chapitres: [] },
+  { dossier: "snt", niveau: "2de", matiere: "SNT", chapitres: [
+    { titre: "Réseau et Internet", ressources: [
+      { titre: "Cours", lien: "snt/reseau/Reseau_et_Internet.pdf", ipad: "snt/reseau/Reseau_et_Internet_iPad.pdf" },
+      { titre: "Atelier réseau", description: "L'application pour construire et tester un réseau.", lien: "snt/atelier-reseau/" },
+      { titre: "Activités", description: "À faire avec l'Atelier réseau.", lien: "snt/reseau/Activites_Atelier_reseau.pdf", ipad: "snt/reseau/Activites_Atelier_reseau_iPad.pdf" },
+      { titre: "Devoir surveillé", lien: "snt/reseau/DS_reseau.pdf", corrige: "snt/reseau/DS_reseau_corrige.pdf" },
+    ]},
+    { titre: "Python", ressources: [
+      { titre: "L'essentiel en Python", lien: "snt/python/Essentiel_Python.pdf", ipad: "snt/python/Essentiel_Python_iPad.pdf" },
+    ]},
+  ]},
 
-  { dossier: "premiereSpe", niveau: "1re", matiere: "Spécialité maths", chapitres: [] },
+  { dossier: "premiereSpe", niveau: "1re", matiere: "Spécialité maths", chapitres: []},
 
-  { dossier: "premiereTC", niveau: "1re", matiere: "Maths, tronc commun", chapitres: [] },
+  { dossier: "premiereTC", niveau: "1re", matiere: "Maths, tronc commun", chapitres: []},
 
-  { dossier: "premiereES", niveau: "1re", matiere: "Enseignement scientifique", chapitres: [] },
+  { dossier: "premiereES", niveau: "1re", matiere: "Enseignement scientifique", chapitres: [
+    { titre: "La forme de la Terre", ressources: [
+      { titre: "Cours", lien: "premiereES/terre/Forme_de_la_Terre.pdf" },
+      { titre: "Activité 1, rotondité de la Terre", lien: "premiereES/terre/Activite_1.pdf", ipad: "premiereES/terre/Activite_1_iPad.pdf" },
+    ]},
+    { titre: "Le Soleil, notre source d'énergie", ressources: [
+      { titre: "Cours", lien: "premiereES/soleil/Le_Soleil.pdf" },
+    ]},
+  ]},
 
   { dossier: "terminaleSpe", niveau: "Tle", matiere: "Spécialité maths", chapitres: [
+    { titre: "Suites", ressources: [
+      { titre: "Cours, chapitre 1", lien: "terminaleSpe/suites/Suites_1.pdf", ipad: "terminaleSpe/suites/Suites_1_iPad.pdf" },
+    ]},
+    { titre: "Limites de fonctions", ressources: [
+      { titre: "Cours, chapitre 1", lien: "terminaleSpe/limites/Limites_1.pdf", ipad: "terminaleSpe/limites/Limites_1_iPad.pdf" },
+    ]},
+    { titre: "Dérivation", ressources: [
+      { titre: "Cours", lien: "terminaleSpe/derivation/Derivation.pdf" },
+    ]},
+    { titre: "Continuité", ressources: [
+      { titre: "Cours", lien: "terminaleSpe/continuite/Continuite.pdf", ipad: "terminaleSpe/continuite/Continuite_iPad.pdf" },
+      { titre: "Fiche d'exercices", lien: "terminaleSpe/continuite/Exercices_continuite.pdf" },
+    ]},
     { titre: "Convexité", ressources: [
-      { titre: "Si f″ > 0, alors f est convexe",
-        description: "La démonstration animée, avec la fonction auxiliaire.",
-        lien: "terminaleSpe/convexite/" },
+      { titre: "Cours", lien: "terminaleSpe/convexite/Convexite.pdf", ipad: "terminaleSpe/convexite/Convexite_iPad.pdf" },
+      { titre: "Si f″ > 0, alors f est convexe", description: "La démonstration animée, avec la fonction auxiliaire.", lien: "terminaleSpe/convexite/" },
+    ]},
+    { titre: "Vecteurs, droites et plans de l'espace", ressources: [
+      { titre: "Cours", lien: "terminaleSpe/espace/cours_vecteurs_espace.pdf", ipad: "terminaleSpe/espace/cours_vecteurs_espace_iPad.pdf" },
+      { titre: "Fiche d'exercices", lien: "terminaleSpe/espace/fiche_ex_vecteurs_espace.pdf" },
     ]},
     { titre: "Loi binomiale", ressources: [
-      { titre: "La planche à débloquer",
-        description: "Construire la planche de Galton étape par étape, en répondant aux questions.",
-        lien: "terminaleSpe/loi-binomiale/" },
+      { titre: "Cours", lien: "terminaleSpe/loi-binomiale/Loi_binomiale.pdf", ipad: "terminaleSpe/loi-binomiale/Loi_binomiale_iPad.pdf" },
+      { titre: "La planche à débloquer", description: "Construire la planche de Galton étape par étape, en répondant aux questions.", lien: "terminaleSpe/loi-binomiale/" },
+    ]},
+    { titre: "Devoirs maison", ressources: [
+      { titre: "DM 1", lien: "terminaleSpe/dm/DM1.pdf", corrige: "terminaleSpe/dm/DM1_corrige.pdf" },
+      { titre: "DM 2", lien: "terminaleSpe/dm/DM2.pdf", corrige: "terminaleSpe/dm/DM2_corrige.pdf" },
+      { titre: "DM 3", lien: "terminaleSpe/dm/DM3.pdf", corrige: "terminaleSpe/dm/DM3_corrige.pdf" },
+      { titre: "DM, succession d'épreuves", lien: "terminaleSpe/dm/DM_succession_epreuves.pdf", corrige: "terminaleSpe/dm/DM_succession_epreuves_corrige.pdf" },
+    ]},
+    { titre: "Devoirs surveillés", ressources: [
+      { titre: "DS 1, suites, récurrence et limites", lien: "terminaleSpe/ds/DS1.pdf", corrige: "terminaleSpe/ds/DS1_corrige.pdf" },
+      { titre: "DS 2, TVI, limites et dérivation", lien: "terminaleSpe/ds/DS2.pdf", corrige: "terminaleSpe/ds/DS2_corrige.pdf" },
+      { titre: "DS 3, convexité", lien: "terminaleSpe/ds/DS3.pdf", corrige: "terminaleSpe/ds/DS3_corrige.pdf" },
+      { titre: "Bac blanc, novembre 2026", lien: "terminaleSpe/ds/Bac_blanc.pdf", corrige: "terminaleSpe/ds/Bac_blanc_corrige.pdf" },
     ]},
   ]},
 
-  { dossier: "terminaleES", niveau: "Tle", matiere: "Enseignement scientifique", chapitres: [] },
+  { dossier: "terminaleES", niveau: "Tle", matiere: "Enseignement scientifique", chapitres: [
+    { titre: "Outils mathématiques", ressources: [
+      { titre: "Fiche", lien: "terminaleES/outils/Outils_mathematiques.pdf", ipad: "terminaleES/outils/Outils_mathematiques_iPad.pdf" },
+    ]},
+    { titre: "Énergie, choix de développement et futur climatique", ressources: [
+      { titre: "Cours", lien: "terminaleES/energie/Energie_et_climat.pdf" },
+      { titre: "Activité 1, qu'est-ce que l'énergie ?", lien: "terminaleES/energie/Activite_1.pdf", ipad: "terminaleES/energie/Activite_1_iPad.pdf" },
+      { titre: "Activité 2, énergie et puissance", lien: "terminaleES/energie/Activite_2.pdf", ipad: "terminaleES/energie/Activite_2_iPad.pdf" },
+      { titre: "Activité 3, bilan énergétique", lien: "terminaleES/energie/Activite_3.pdf", ipad: "terminaleES/energie/Activite_3_iPad.pdf" },
+      { titre: "Activité 4, émissions de CO₂", lien: "terminaleES/energie/Activite_4.pdf", ipad: "terminaleES/energie/Activite_4_iPad.pdf" },
+      { titre: "Activité 5, empreinte carbone", lien: "terminaleES/energie/Activite_5.pdf", ipad: "terminaleES/energie/Activite_5_iPad.pdf" },
+    ]},
+    { titre: "Deux siècles d'énergie électrique", ressources: [
+      { titre: "Cours", lien: "terminaleES/electricite/Energie_electrique.pdf" },
+      { titre: "Activité 1, de l'induction à l'alternateur", lien: "terminaleES/electricite/Activite_1.pdf", ipad: "terminaleES/electricite/Activite_1_iPad.pdf" },
+      { titre: "Activité 2, caractéristiques et rendement d'un alternateur", lien: "terminaleES/electricite/Activite_2.pdf", ipad: "terminaleES/electricite/Activite_2_iPad.pdf" },
+    ]},
+  ]},
 
 ];

@@ -1,0 +1,2454 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Atelier réseau — SNT</title>
+<style>
+:root{
+  --paper:#EEF0F2;
+  --ink:#1B2733;
+  --ink-soft:#4A5967;
+  --trace:#8695A3;
+  --rule:#CBD3DA;
+  --panel:#FFFFFF;
+  --signal:#E8590C;
+  --ok:#1F7A5C;
+  --fail:#B02A37;
+  --term-bg:#1F1F1F;      /* black!88 : la teinte de la console du livret */
+  --term-fg:#FFFFFF;
+  --term-ok:#7CD9A6;
+  --term-ko:#FF9A93;
+  --term-dim:#9BA6B0;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* « manipulation » conserve le défilement et le pincement de la page mais
+   supprime le zoom par double tape, qui déplaçait tout l'atelier au
+   moindre doigt maladroit. Le canevas garde « none » : ses gestes sont
+   gérés par l'application elle-même. */
+html,body{touch-action:manipulation}
+html,body{margin:0;height:100%}
+body{
+  font-family:var(--sans);color:var(--ink);background:var(--paper);
+  display:flex;flex-direction:column;overflow:hidden;
+  font-size:15px;line-height:1.45;
+}
+
+/* ---------- bandeau ---------- */
+header{
+  background:var(--ink);color:#fff;padding:10px 14px;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding-top:calc(10px + env(safe-area-inset-top));
+}
+header h1{
+  font-size:15px;margin:0;font-weight:600;letter-spacing:.02em;
+  display:flex;align-items:baseline;gap:9px;
+}
+header h1 .tag{
+  font-family:var(--mono);font-size:11px;font-weight:400;
+  color:#9FB0BE;letter-spacing:0;
+}
+header .spacer{flex:1}
+
+/* ---------- boutons ---------- */
+button{
+  font-family:inherit;font-size:14px;color:var(--ink);
+  background:var(--panel);border:1px solid var(--rule);border-radius:7px;
+  padding:9px 13px;min-height:44px;cursor:pointer;
+  transition:background .12s,border-color .12s;
+}
+button:hover{background:#F6F8F9}
+button:active{background:#E7ECEF}
+button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+button.ghost{background:transparent;color:#DDE5EA;border-color:#3C4B59;min-height:38px;padding:7px 11px}
+button.ghost:hover{background:#2A3846}
+button.ghost.on{background:var(--signal);color:#fff;border-color:var(--signal)}
+#btn-key{padding:7px 9px;min-width:36px;display:flex;align-items:center;justify-content:center}
+#btn-key svg{display:block}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.go{background:var(--signal);color:#fff;border-color:var(--signal);font-weight:600}
+button.go:hover{background:#D24F08}
+button:disabled{opacity:.4;cursor:default}
+
+/* ---------- structure ---------- */
+main{flex:1;display:grid;grid-template-columns:152px 1fr 0;min-height:0;
+  transition:grid-template-columns .18s}
+main.panneau{grid-template-columns:152px 1fr 316px}
+@media (max-width:1000px){
+  main{grid-template-columns:1fr;grid-template-rows:auto 1fr 0;transition:none}
+  main.panneau{grid-template-columns:1fr;grid-template-rows:auto 1fr minmax(0,52vh)}
+}
+
+/* ---------- palette ---------- */
+#palette{
+  background:var(--panel);border-right:1px solid var(--rule);
+  padding:12px;display:flex;flex-direction:column;gap:8px;overflow:auto;
+}
+#palette .eyebrow{
+  font-size:10px;text-transform:uppercase;letter-spacing:.09em;
+  color:var(--ink-soft);margin:4px 0 2px;font-weight:600;
+}
+#palette button{width:100%;text-align:left;display:flex;align-items:center;gap:9px;
+  padding-left:10px;padding-right:8px;white-space:nowrap}
+#palette button .glyph{
+  width:22px;height:16px;border:1.5px solid var(--ink);border-radius:2px;flex:none;
+}
+.glyph.sw{background:#DDE3E8;border-radius:1px;height:11px}
+.glyph.rt{border-radius:50%;width:18px;height:18px;background:#FBE3D2}
+.glyph.pc{background:#E3ECF3}
+.glyph.srv{background:#DCEDE5;height:20px}
+@media (max-width:1000px){
+  #palette{
+    flex-direction:row;flex-wrap:wrap;border-right:none;
+    border-bottom:1px solid var(--rule);align-items:center;
+  }
+  #palette .eyebrow{display:none}
+  #palette button{width:auto}
+}
+
+/* ---------- canevas ---------- */
+#stage{position:relative;min-width:0;min-height:0;background:var(--paper)}
+#canvas{
+  width:100%;height:100%;display:block;touch-action:none;
+}
+#zoomctl{
+  position:absolute;right:10px;bottom:10px;display:flex;gap:5px;
+  background:rgba(255,255,255,.9);border:1px solid var(--rule);
+  border-radius:8px;padding:4px;
+}
+#zoomctl button{min-height:34px;padding:5px 10px;font-size:14px;border-radius:5px}
+#zoomctl button:first-child,#zoomctl button:last-child{
+  font-size:17px;line-height:1;min-width:36px;padding:5px 8px;
+}
+@media (max-width:1000px){#zoomctl{right:8px;bottom:8px}}
+#hint{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  text-align:center;color:var(--ink-soft);pointer-events:none;max-width:340px;
+}
+#hint strong{display:block;font-size:17px;color:var(--ink);margin-bottom:6px}
+
+/* ---------- panneau latéral ---------- */
+#side{
+  background:var(--panel);border-left:1px solid var(--rule);
+  display:flex;flex-direction:column;min-height:0;overflow:hidden;
+}
+#side[data-open="none"]{display:none}
+#side-head{
+  display:flex;align-items:center;gap:6px;padding:7px 8px;
+  border-bottom:1px solid var(--rule);background:#F7F9FA;flex:none;
+}
+#side-head button{
+  min-height:36px;padding:6px 11px;font-size:13px;border-radius:6px;
+  background:transparent;border:1px solid transparent;color:var(--ink-soft);
+}
+#side-head button.on{
+  background:var(--panel);border-color:var(--rule);color:var(--ink);font-weight:600;
+}
+#side-close{min-width:38px;font-size:19px;line-height:1;color:var(--ink-soft)}
+#side .pane{display:none}
+#side[data-open="config"] #config{display:block}
+#side[data-open="console"] #console{display:flex}
+@media (max-width:1000px){#side{border-left:none;border-top:1px solid var(--rule)}}
+#side .pane{padding:13px 14px;overflow:auto}
+#config{flex:1;min-height:0;overflow:auto}
+#console{flex:1;flex-direction:column;min-height:0;
+  padding-bottom:calc(13px + env(safe-area-inset-bottom))}
+
+.eyebrow{
+  font-size:10px;text-transform:uppercase;letter-spacing:.09em;
+  color:var(--ink-soft);font-weight:600;margin:0 0 9px;
+}
+.field{margin-bottom:9px}
+.field label{display:block;font-size:12px;color:var(--ink-soft);margin-bottom:3px}
+.if-head{display:flex;align-items:center;gap:8px;font-size:12px;
+  color:var(--ink-soft);margin-bottom:3px}
+.if-head>span:first-child{flex:1;min-width:0}
+button.mini{min-height:28px;padding:3px 9px;font-size:12px;border-radius:5px;
+  color:var(--fail);border-color:var(--rule);flex:none}
+input,select{
+  font-family:var(--mono);font-size:15px;color:var(--ink);
+  width:100%;padding:9px 10px;min-height:42px;
+  border:1px solid var(--rule);border-radius:6px;background:#FCFDFD;
+}
+input:focus,select:focus{outline:2px solid var(--signal);outline-offset:-1px;border-color:var(--signal)}
+input.named{font-family:var(--sans)}
+.row{display:flex;gap:7px}
+.row>*{flex:1}
+.muted{color:var(--ink-soft);font-size:13px}
+.alerte{color:var(--fail);font-size:11.5px;line-height:1.35;margin:3px 0 0}
+input.faute{border-color:var(--fail);background:#FFF6F5}
+.chk{display:flex;align-items:center;gap:9px;margin-bottom:7px;font-size:14px}
+.chk input{width:22px;height:22px;min-height:22px;flex:none}
+
+/* ---------- console ---------- */
+/* Même apparence que l'encadré « console » du livret d'activités :
+   fond noir, écriture blanche, police à chasse fixe. */
+#log{
+  flex:1;overflow:auto;background:var(--term-bg);border:1px solid var(--term-bg);
+  border-radius:6px;padding:9px 11px;font-family:var(--mono);font-size:12.5px;
+  line-height:1.6;min-height:96px;margin-bottom:10px;color:var(--term-fg);
+  -webkit-text-size-adjust:100%;
+}
+#log .cmd{color:var(--term-fg);font-weight:700}
+#log .ok{color:var(--term-ok)}
+#log .ko{color:var(--term-ko)}
+#log .dim{color:var(--term-dim)}
+#log ::selection{background:#40506080}
+#log p{margin:0 0 3px}
+
+/* ---------- fenêtre modale ---------- */
+dialog{
+  border:none;border-radius:11px;padding:0;max-width:min(520px,92vw);
+  box-shadow:0 18px 50px rgba(27,39,51,.28);color:var(--ink);
+}
+dialog::backdrop{background:rgba(27,39,51,.42)}
+dialog .head{
+  background:var(--ink);color:#fff;padding:11px 15px;font-size:14px;font-weight:600;
+  display:flex;align-items:center;gap:9px;border-radius:11px 11px 0 0;
+}
+dialog .body{padding:15px;max-height:62vh;overflow:auto}
+dialog .foot{padding:0 15px 15px;display:flex;gap:8px;justify-content:flex-end}
+.tabbar{
+  font-size:12.5px;font-weight:600;color:var(--ink);
+  background:#E4E9ED;border:1px solid var(--rule);border-bottom:none;
+  border-radius:6px 6px 0 0;padding:6px 11px;display:inline-block;max-width:100%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.tabbar + .browser-bar{border-radius:0 6px 6px 6px;margin-top:-1px}
+.browser-bar{
+  font-family:var(--mono);font-size:13px;background:#F0F3F5;
+  border:1px solid var(--rule);border-radius:6px;padding:8px 10px;margin-bottom:12px;
+}
+.page{border:1px solid var(--rule);border-radius:6px;padding:16px;background:#fff}
+.page h2{margin:0 0 8px;font-size:19px}
+.page p{margin:0;color:var(--ink-soft)}
+textarea{
+  width:100%;height:150px;font-family:var(--mono);font-size:12px;
+  border:1px solid var(--rule);border-radius:6px;padding:9px;resize:vertical;
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Atelier réseau <span class="tag">SNT — seconde</span></h1>
+  <span class="spacer"></span>
+  <button class="ghost" id="btn-config">Configuration</button>
+  <button class="ghost" id="btn-console">Console</button>
+  <span style="width:1px;height:22px;background:#3C4B59"></span>
+  <button class="ghost" id="btn-load">Exemples</button>
+  <button class="ghost" id="btn-save">Mon travail</button>
+  <button class="ghost" id="btn-clear">Tout effacer</button>
+  <button class="ghost" id="btn-diag">Aide au diagnostic</button>
+  <button class="ghost" id="btn-help">Aide</button>
+  <button class="ghost" id="btn-key" title="Accès professeur" aria-label="Accès professeur">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+      <circle cx="8" cy="8" r="4.2"/><path d="M11 11l9 9"/><path d="M17 17l2.5-2.5"/>
+    </svg>
+  </button>
+</header>
+
+<main>
+  <nav id="palette">
+    <p class="eyebrow">Ajouter</p>
+    <button data-add="pc"><span class="glyph pc"></span>Machine</button>
+    <button data-add="switch"><span class="glyph sw"></span>Switch</button>
+    <button data-add="router"><span class="glyph rt"></span>Routeur</button>
+    <button data-add="server"><span class="glyph srv"></span>Serveur</button>
+    <p class="eyebrow">Outils</p>
+    <button id="btn-link">Relier</button>
+    <button id="btn-cut">Couper un câble</button>
+    <button id="btn-erase">Supprimer</button>
+    <button id="btn-undo" disabled>Annuler</button>
+  </nav>
+
+  <div id="stage">
+    <svg id="canvas" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="zoomctl">
+      <button id="z-out" title="Dézoomer">&minus;</button>
+      <button id="z-fit" title="Voir tout le plan">Ajuster</button>
+      <button id="z-in" title="Zoomer">+</button>
+    </div>
+    <div id="hint">
+      <strong>L'atelier est vide.</strong>
+      Ajoutez des machines et un switch, reliez-les, puis touchez-en une pour
+      lui donner une adresse. Les tests se lancent depuis la <em>Console</em>.
+    </div>
+  </div>
+
+  <aside id="side" data-open="none">
+    <div id="side-head">
+      <button id="tab-config">Configuration</button>
+      <button id="tab-console">Console</button>
+      <span class="spacer"></span>
+      <button id="side-close" title="Fermer le panneau">&times;</button>
+    </div>
+    <section id="config" class="pane">
+      <div id="config-body"><p class="muted">Touchez un équipement pour le configurer.</p></div>
+    </section>
+    <section id="console" class="pane">
+      <div class="row">
+        <div class="field" style="flex:1.2">
+          <label for="src">Depuis</label>
+          <select id="src"></select>
+        </div>
+        <div class="field" style="flex:1">
+          <label for="speed">Vitesse</label>
+          <select id="speed">
+            <option value="lent">Lent</option>
+            <option value="normal" selected>Normal</option>
+            <option value="rapide">Rapide</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="dst">Vers (adresse IP ou nom)</label>
+        <input id="dst" inputmode="decimal" placeholder="192.168.1.2" autocomplete="off">
+      </div>
+      <div class="row" style="margin-bottom:10px">
+        <button class="go" id="btn-ping">ping</button>
+        <button id="btn-trace">traceroute</button>
+      </div>
+      <div id="log"><p class="dim">Les résultats s'afficheront ici.</p></div>
+    </section>
+  </aside>
+</main>
+
+<dialog id="modal">
+  <div class="head" id="modal-title">Titre</div>
+  <div class="body" id="modal-body"></div>
+  <div class="foot"><button id="modal-close">Fermer</button></div>
+</dialog>
+
+<script>
+"use strict";
+
+/* =====================================================================
+   MODÈLE
+   ===================================================================== */
+const S = { devices: [], links: [], seq: 1, sel: null, mode: "select", pending: null };
+
+const SPEC = {
+  pc:     { label:"Machine",     prefix:"M",  ifaces:1, w:94, h:52 },
+  switch: { label:"Switch", prefix:"SW", ifaces:0, w:96, h:34 },
+  router: { label:"Routeur",     prefix:"R",  ifaces:2, w:88, h:88 },
+  server: { label:"Serveur",     prefix:"SRV",ifaces:1, w:100, h:62 }
+};
+
+function uid(){ return "d" + (S.seq++); }
+
+/* ---- annulation : on garde un instantané avant chaque modification --- */
+const undoStack = [];
+function snapshot(){
+  undoStack.push(JSON.stringify({ devices: S.devices, links: S.links, seq: S.seq }));
+  if (undoStack.length > 25) undoStack.shift();
+  const b = document.getElementById("btn-undo");
+  if (b) b.disabled = false;
+}
+function undo(){
+  if (!undoStack.length) return;
+  const o = JSON.parse(undoStack.pop());
+  S.devices = o.devices; S.links = o.links; S.seq = o.seq; S.sel = null;
+  const b = document.getElementById("btn-undo");
+  if (b) b.disabled = !undoStack.length;
+  S.pending = null;          /* on reste dans le mode courant */
+  render(); showConfig();
+}
+
+function addDevice(type, x, y){
+  const spec = SPEC[type];
+  const n = S.devices.filter(d => d.type === type).length + 1;
+  const d = {
+    id: uid(), type, name: spec.prefix + n,
+    x: x ?? 0, y: y ?? 0,
+    ifaces: Array.from({length: spec.ifaces}, () => ({ ip:"", mask:"", name:"" })),
+    gw:"", dns:"",
+    web:false, dnsSrv:false, records:[], html: null
+  };
+  if (x == null) placeFree(d);
+  S.devices.push(d);
+  select(d.id);
+  return d;
+}
+
+function placeFree(d){
+  const spec = SPEC[d.type];
+  const cols = 6, cw = 900/cols;
+  for (let r = 0; r < 6; r++){
+    for (let c = 0; c < cols; c++){
+      const x = 60 + c*cw, y = 70 + r*95;
+      const clash = S.devices.some(o =>
+        Math.abs(o.x - x) < 106 && Math.abs(o.y - y) < 86);
+      if (!clash){ d.x = x; d.y = y; return; }
+    }
+  }
+  d.x = 60 + Math.random()*700; d.y = 60 + Math.random()*380;
+}
+
+function dev(id){ return S.devices.find(d => d.id === id); }
+function freeIface(d){
+  if (d.type === "switch") return null;
+  const used = new Set();
+  S.links.forEach(l => {
+    if (l.a.dev === d.id && l.a.if != null) used.add(l.a.if);
+    if (l.b.dev === d.id && l.b.if != null) used.add(l.b.if);
+  });
+  for (let i = 0; i < d.ifaces.length; i++) if (!used.has(i)) return i;
+  return -1;
+}
+
+function connect(aId, bId){
+  const A = dev(aId), B = dev(bId);
+  if (!A || !B || A === B) return "Choisissez deux équipements différents.";
+  if (S.links.some(l =>
+      (l.a.dev===aId && l.b.dev===bId) || (l.a.dev===bId && l.b.dev===aId)))
+    return "Ces deux équipements sont déjà reliés.";
+  const ai = freeIface(A), bi = freeIface(B);
+  if (ai === -1) return A.name + " n'a plus de prise libre.";
+  if (bi === -1) return B.name + " n'a plus de prise libre.";
+  S.links.push({ id: uid(), a:{dev:aId, if:ai}, b:{dev:bId, if:bi} });
+  return null;
+}
+
+function removeDevice(id){
+  S.links = S.links.filter(l => l.a.dev !== id && l.b.dev !== id);
+  S.devices = S.devices.filter(d => d.id !== id);
+  if (S.sel === id) S.sel = null;
+}
+
+/* =====================================================================
+   ADRESSAGE
+   ===================================================================== */
+function ip2n(s){
+  const p = String(s).trim().split(".");
+  if (p.length !== 4) return null;
+  let n = 0;
+  for (const x of p){
+    if (!/^\d{1,3}$/.test(x)) return null;
+    const v = +x;
+    if (v > 255) return null;
+    n = n*256 + v;
+  }
+  return n >>> 0;
+}
+function validIp(s){ return ip2n(s) !== null; }
+function sameNet(ipA, ipB, mask){
+  const a = ip2n(ipA), b = ip2n(ipB), m = ip2n(mask);
+  if (a === null || b === null || m === null) return false;
+  return ((a & m) >>> 0) === ((b & m) >>> 0);
+}
+function netKey(ip, mask){
+  const a = ip2n(ip), m = ip2n(mask);
+  if (a === null || m === null) return null;
+  return ((a & m) >>> 0) + "/" + m;
+}
+/* Dans tout réseau, deux adresses ne désignent aucune machine : la
+   première nomme le réseau lui-même, la dernière sert à s'adresser à
+   tout le monde à la fois. Lesquelles ? Cela dépend du masque :
+   192.168.1.0 est réservée avec 255.255.255.0, mais parfaitement
+   utilisable avec 255.255.0.0, où le réseau commence à 192.168.0.0.
+   Exception : avec 255.255.255.254 ou 255.255.255.255, le réseau est
+   trop petit pour réserver quoi que ce soit. */
+function roleAdresse(ip, mask){
+  const a = ip2n(ip), m = ip2n(mask);
+  if (a === null || m === null) return null;
+  const hote = (~m) >>> 0;
+  if (hote < 3) return null;
+  const bas = (a & hote) >>> 0;
+  if (bas === 0)    return "reseau";
+  if (bas === hote) return "diffusion";
+  return null;
+}
+function nomRole(r){
+  return r === "reseau" ? "l'adresse du réseau lui-même"
+                        : "l'adresse de diffusion du réseau";
+}
+/* Bornes utilisables, pour proposer une correction à l'élève. */
+function plageUtilisable(ip, mask){
+  const a = ip2n(ip), m = ip2n(mask);
+  if (a === null || m === null) return null;
+  const hote = (~m) >>> 0;
+  if (hote < 3) return null;
+  const base = (a & m) >>> 0;
+  const en = n => [n>>>24,(n>>>16)&255,(n>>>8)&255,n&255].join(".");
+  return en((base + 1) >>> 0) + " à " + en((base + hote - 1) >>> 0);
+}
+
+function netLabel(key){
+  if (!key) return "?";
+  const n = +key.split("/")[0];
+  return [n>>>24, (n>>>16)&255, (n>>>8)&255, n&255].join(".");
+}
+
+/* =====================================================================
+   TOPOLOGIE — domaines de diffusion
+   Un domaine, c'est ce qu'on atteint en ne traversant que des
+   commutateurs. Deux interfaces peuvent porter le même réseau sans être
+   dans le même domaine : c'est ce qui se passe quand un câble est coupé.
+   ===================================================================== */
+function neighbours(id){
+  const out = [];
+  S.links.forEach(l => {
+    if (l.a.dev === id) out.push({ dev: l.b.dev, if: l.b.if });
+    if (l.b.dev === id) out.push({ dev: l.a.dev, if: l.a.if });
+  });
+  return out;
+}
+function linksAt(devId, ifIdx){
+  return S.links.filter(l =>
+    (l.a.dev === devId && l.a.if === ifIdx) || (l.b.dev === devId && l.b.if === ifIdx));
+}
+function otherEnd(link, devId, ifIdx){
+  return (link.a.dev === devId && link.a.if === ifIdx) ? link.b : link.a;
+}
+
+/* Toutes les interfaces L3 du même domaine que (devId, ifIdx). */
+function collectDomain(devId, ifIdx){
+  const out = [{ dev: devId, if: ifIdx }];
+  const seen = new Set([devId + ":" + ifIdx]);
+  const seenSwitch = new Set();
+  const stack = linksAt(devId, ifIdx).map(l => otherEnd(l, devId, ifIdx));
+  while (stack.length){
+    const cur = stack.pop();
+    const key = cur.dev + ":" + cur.if;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const d = dev(cur.dev);
+    if (!d) continue;
+    if (d.type === "switch"){
+      if (seenSwitch.has(cur.dev)) continue;
+      seenSwitch.add(cur.dev);
+      neighbours(cur.dev).forEach(nb => stack.push(nb));
+    } else {
+      out.push({ dev: cur.dev, if: cur.if });
+    }
+  }
+  return out;
+}
+
+let _dom = new Map();
+function computeDomains(){
+  const map = new Map();
+  let n = 0;
+  S.devices.forEach(d => {
+    if (d.type === "switch") return;
+    d.ifaces.forEach((f, i) => {
+      const key = d.id + ":" + i;
+      if (map.has(key)) return;
+      const id = "D" + (n++);
+      collectDomain(d.id, i).forEach(m => map.set(m.dev + ":" + m.if, id));
+    });
+  });
+  _dom = map;
+  return map;
+}
+function domOf(devId, ifIdx){ return _dom.get(devId + ":" + ifIdx); }
+
+/* Chemin physique entre deux équipements, à travers les commutateurs. */
+function physPath(fromId, fromIf, toId, toIf){
+  const prev = new Map();
+  const q = [];
+  linksAt(fromId, fromIf).forEach(l => {
+    const o = otherEnd(l, fromId, fromIf);
+    if (!prev.has(o.dev)){ prev.set(o.dev, fromId); q.push(o.dev); }
+  });
+  const seen = new Set([fromId]);
+  while (q.length){
+    const cur = q.shift();
+    if (seen.has(cur)) continue;
+    seen.add(cur);
+    if (cur === toId){
+      const path = [cur];
+      let p = prev.get(cur);
+      while (p != null){ path.unshift(p); p = prev.get(p); }
+      return path;
+    }
+    const d = dev(cur);
+    if (d && d.type === "switch"){
+      neighbours(cur).forEach(nb => {
+        if (!prev.has(nb.dev) && !seen.has(nb.dev)){ prev.set(nb.dev, cur); q.push(nb.dev); }
+      });
+    }
+  }
+  return null;
+}
+
+/* =====================================================================
+   ADRESSES CONFIGURÉES
+   ===================================================================== */
+function l3Ifaces(){
+  const out = [];
+  S.devices.forEach(d => {
+    if (d.type === "switch") return;
+    d.ifaces.forEach((f, i) => {
+      if (validIp(f.ip) && validIp(f.mask)) out.push({ dev: d.id, if: i, ip: f.ip, mask: f.mask });
+    });
+  });
+  return out;
+}
+function owners(ip){ return l3Ifaces().filter(f => f.ip === ip); }
+
+/* Une machine peut porter la bonne adresse mais n'avoir aucun masque :
+   ce n'est pas une panne du réseau, c'est une configuration incomplète. */
+function sansMasque(ip){
+  for (const d of S.devices){
+    if (d.type === "switch") continue;
+    for (const f of d.ifaces)
+      if (f.ip === ip && validIp(f.ip) && !validIp(f.mask)) return d;
+  }
+  return null;
+}
+function ownerOf(ip){ return owners(ip)[0] || null; }
+function netOf(devId, ifIdx){
+  const d = dev(devId);
+  if (!d || !d.ifaces[ifIdx]) return null;
+  return netKey(d.ifaces[ifIdx].ip, d.ifaces[ifIdx].mask);
+}
+
+/* Deux interfaces posées sur le même câble se joignent si chacune voit
+   l'autre dans son propre réseau. Des masques différents restent donc
+   compatibles tant que le recouvrement joue dans les deux sens. */
+function seJoignent(devA, ifA, devB, ifB){
+  const a = dev(devA).ifaces[ifA], b = dev(devB).ifaces[ifB];
+  if (!a || !b || !validIp(a.ip) || !validIp(a.mask)
+      || !validIp(b.ip) || !validIp(b.mask)) return false;
+  if (domOf(devA, ifA) !== domOf(devB, ifB)) return false;
+  return sameNet(a.ip, b.ip, a.mask) && sameNet(a.ip, b.ip, b.mask);
+}
+
+/* Cheminement de routeur en routeur, à la façon d'une table de routage.
+   À chaque étape, un routeur livre directement s'il possède une interface
+   dont le réseau CONTIENT l'adresse visée et qui donne sur le bon câble ;
+   sinon il passe au routeur voisin qu'il sait joindre.
+   Renvoie la suite des routeurs traversés, avec leur interface d'entrée
+   et de sortie, ou null si le paquet n'a nulle part où aller. */
+function cheminRouteurs(r0, e0, dstIp, dstDev, dstIf){
+  const dstDom = domOf(dstDev, dstIf);
+  const prev = new Map([[r0, { via:null, sortiePrec:null, entree:e0 }]]);
+  const file = [r0];
+
+  const remonter = (rid, sortieFinale) => {
+    const etapes = [];
+    let cur = rid, sortie = sortieFinale;
+    while (cur){
+      const p = prev.get(cur);
+      etapes.unshift({ dev: cur, entree: p.entree, sortie });
+      sortie = p.sortiePrec;
+      cur = p.via;
+    }
+    return etapes;
+  };
+
+  while (file.length){
+    const rid = file.shift();
+    const R = dev(rid);
+
+    /* Livraison directe ? */
+    for (let k = 0; k < R.ifaces.length; k++){
+      const f = R.ifaces[k];
+      if (!validIp(f.ip) || !validIp(f.mask)) continue;
+      if (domOf(rid, k) !== dstDom) continue;
+      if (!sameNet(f.ip, dstIp, f.mask)) continue;
+      return remonter(rid, k);
+    }
+
+    /* Sinon, on passe la main aux routeurs voisins. */
+    for (let k = 0; k < R.ifaces.length; k++){
+      if (!validIp(R.ifaces[k].ip) || !validIp(R.ifaces[k].mask)) continue;
+      for (const d of S.devices){
+        if (d.type !== "router" || d.id === rid || prev.has(d.id)) continue;
+        for (let j = 0; j < d.ifaces.length; j++){
+          if (!seJoignent(rid, k, d.id, j)) continue;
+          prev.set(d.id, { via: rid, sortiePrec: k, entree: j });
+          file.push(d.id);
+          break;
+        }
+      }
+    }
+  }
+  return null;
+}
+
+/* =====================================================================
+   RÉSOLUTION DE NOM
+   ===================================================================== */
+function resolve(name, srcDev){
+  if (validIp(name)) return { ip: name };
+  const src = dev(srcDev);
+  if (!src || !validIp(src.dns))
+    return { error: src.name + " n'a pas de serveur DNS configuré : elle ne sait pas traduire « " + name + " »." };
+  const holder = ownerOf(src.dns);
+  if (!holder) return { error: "Aucun équipement ne porte l'adresse " + src.dns + " annoncée comme serveur DNS." };
+  const srv = dev(holder.dev);
+  if (!srv.dnsSrv) return { error: srv.name + " n'assure pas le service DNS." };
+  const rec = (srv.records || []).find(r => r.name && r.name.toLowerCase() === name.toLowerCase());
+  if (!rec || !validIp(rec.ip)) return { error: "Le serveur DNS ne connaît pas le nom « " + name + " »." };
+  return { ip: rec.ip, via: srv.name, name };
+}
+
+/* Nom de l'équipement branché sur cette interface, s'il y en a un. */
+function linkedTo(devId, ifIdx){
+  const l = linksAt(devId, ifIdx)[0];
+  if (!l) return null;
+  const o = otherEnd(l, devId, ifIdx);
+  const d = dev(o.dev);
+  return d ? d.name : null;
+}
+
+/* Libellé d'une interface : son nom si l'élève en a donné un, sinon son rang. */
+function ifLabel(d, i){
+  const f = d.ifaces[i];
+  return (f && f.name && f.name.trim()) ? f.name.trim() : "Interface " + (i + 1);
+}
+
+/* Jusqu'où le paquet parvient dans son propre domaine : la machine, puis
+   le premier commutateur rencontré. Sert à montrer où il s'est arrêté. */
+function reachInDomain(srcId, ifIdx){
+  ifIdx = ifIdx || 0;
+  const nb = linksAt(srcId, ifIdx).map(l => otherEnd(l, srcId, ifIdx));
+  for (const n of nb){
+    const d = dev(n.dev);
+    if (d && d.type === "switch") return [srcId, n.dev];
+  }
+  return [srcId];
+}
+
+/* =====================================================================
+   ACHEMINEMENT
+   Renvoie le chemin, ou l'endroit exact où le paquet s'arrête.
+   ===================================================================== */
+/* Un ping n'aboutit que si la réponse revient. On refait donc le trajet
+   en sens inverse, avec les mêmes exigences. Une machine répond par
+   l'interface qui a reçu ; un routeur peut répondre par n'importe
+   laquelle des siennes. Le drapeau évite que les deux appels s'appellent
+   sans fin. */
+function verifierRetour(target, ipSource, opt, path){
+  if (opt.sansRetour) return null;
+  const T = dev(target.dev);
+  const depuis = T.type === "router" ? T.ifaces.map((_, k) => k) : [target.if];
+  let retour = null;
+  for (const k of depuis){
+    retour = deliver(target.dev, ipSource, { srcIf: k, sansRetour: true });
+    if (retour.ok) return null;
+  }
+  return { ok:false, kind:"perdu", at: (retour && retour.at) || target.dev, partial: path,
+           why: "Le paquet arrive à " + T.name + ", mais la réponse ne peut pas "
+              + "revenir. " + (retour ? retour.why : "") };
+}
+
+/* DIFFUSION : le message part vers toutes les machines du reseau local.
+   Il ne franchit jamais un routeur : c'est ce qui delimite un reseau. */
+function diffuser(srcId, srcIf, f0, dstIp, opt){
+  const src = dev(srcId);
+  const voisins = collectDomain(srcId, srcIf).filter(m => {
+    if (m.dev === srcId && m.if === srcIf) return false;
+    const f = dev(m.dev).ifaces[m.if];
+    return f && validIp(f.ip) && validIp(f.mask)
+        && sameNet(f0.ip, f.ip, f0.mask);
+  });
+
+  const reponses = [];
+  voisins.forEach(m => {
+    const chemin = physPath(srcId, srcIf, m.dev, m.if);
+    if (chemin) reponses.push({ dev: m.dev, if: m.if,
+                                ip: dev(m.dev).ifaces[m.if].ip, path: chemin });
+  });
+
+  if (!reponses.length)
+    return { ok:false, kind:"perdu", at: srcId, partial: reachInDomain(srcId, srcIf),
+      why: "Aucune autre machine du réseau " + netLabel(netKey(f0.ip, f0.mask))
+         + " n'est reliée à " + src.name + "." };
+
+  reponses.sort((a, b) => ip2n(a.ip) - ip2n(b.ip));
+  return { ok:true, diffusion:true, reponses,
+           path: reponses.map(r => r.path), hops: [], target: reponses[0].dev };
+}
+
+function deliver(srcId, dstIp, opt){
+  opt = opt || {};
+  const srcIf = opt.srcIf || 0;
+  computeDomains();
+  const src = dev(srcId);
+  const f0 = src.ifaces[srcIf];
+  if (!f0 || !validIp(f0.ip))
+    return { ok:false, kind:"local", at: srcId, why: src.name + " n'a pas d'adresse IP valide." };
+  if (!validIp(f0.mask))
+    return { ok:false, kind:"local", at: srcId, why: src.name + " n'a pas de masque de sous-réseau : "
+      + "elle ne peut pas savoir quelles machines appartiennent à son réseau." };
+
+  const rSrc = roleAdresse(f0.ip, f0.mask);
+  if (rSrc){
+    const p = plageUtilisable(f0.ip, f0.mask);
+    return { ok:false, kind:"local", at: srcId,
+      why: f0.ip + " ne peut pas être attribuée à " + src.name + " : c'est "
+         + nomRole(rSrc) + "." + (p ? " Adresses utilisables : " + p + "." : "") };
+  }
+
+  const srcNet = netKey(f0.ip, f0.mask);
+  const srcDom = domOf(srcId, srcIf);
+
+  /* C'est l'EMETTEUR qui interprete l'adresse visee, avec SON masque.
+     Peu importe qu'une machine porte cette adresse ailleurs : si pour
+     l'emetteur c'est le nom de son reseau, elle ne designe personne ;
+     si c'est sa diffusion, le message part vers tout le monde. */
+  if (sameNet(f0.ip, dstIp, f0.mask)){
+    const vu = roleAdresse(dstIp, f0.mask);
+    if (vu === "reseau")
+      return { ok:false, kind:"local", at: srcId,
+        why: dstIp + " désigne le réseau lui-même, pas une machine : "
+           + src.name + " ne peut rien lui envoyer." };
+    if (vu === "diffusion")
+      return diffuser(srcId, srcIf, f0, dstIp, opt);
+  }
+
+  /* Une machine ne peut pas non plus porter une adresse reservee. */
+  const cible0 = ownerOf(dstIp);
+  if (cible0){
+    const fc = dev(cible0.dev).ifaces[cible0.if];
+    const rDst = roleAdresse(fc.ip, fc.mask);
+    if (rDst)
+      return { ok:false, kind:"local", at: cible0.dev,
+        why: dstIp + " ne peut pas être attribuée à " + dev(cible0.dev).name
+           + " : c'est " + nomRole(rDst) + " de son propre réseau." };
+  }
+
+  const incomplet = sansMasque(dstIp);
+  if (incomplet)
+    return { ok:false, kind:"local", at: incomplet.id, why: incomplet.name
+      + " porte bien l'adresse " + dstIp + " mais n'a pas de masque de sous-réseau." };
+
+  const all = owners(dstIp);
+  if (all.length > 1){
+    const names = all.map(o => dev(o.dev).name).join(" et ");
+    return { ok:false, kind:"local", at: srcId, why: "Deux équipements portent l'adresse " + dstIp + " : " + names + "." };
+  }
+  const target = all[0] || null;
+
+  /* --- même réseau --- */
+  if (sameNet(f0.ip, dstIp, f0.mask)){
+    if (!target)
+      return { ok:false, kind:"perdu", at: srcId, partial: reachInDomain(srcId, srcIf), why: "Aucune machine ne porte l'adresse " + dstIp + " dans le réseau " + netLabel(srcNet) + "." };
+    if (domOf(target.dev, target.if) !== srcDom)
+      return { ok:false, kind:"perdu", at: srcId, partial: reachInDomain(srcId, srcIf), why: dev(target.dev).name + " a bien une adresse de ce réseau, mais aucun câble ne la relie à " + src.name + "." };
+    const p = physPath(srcId, srcIf, target.dev, target.if);
+    if (!p) return { ok:false, kind:"perdu", at: srcId, partial: reachInDomain(srcId, srcIf), why: "Aucun câble ne relie " + src.name + " à " + dev(target.dev).name + "." };
+    const echec = verifierRetour(target, f0.ip, opt, p);
+    if (echec) return echec;
+    return { ok:true, path: p, hops: [], target: target.dev };
+  }
+
+  /* --- réseau différent : il faut sortir ---
+     Une machine passe par sa passerelle. Un routeur, lui, n'en a pas :
+     il consulte ses propres interfaces et route par lui-même. */
+  let routeur0, entree0;
+  if (src.type === "router"){
+    routeur0 = srcId; entree0 = srcIf;
+    if (!target)
+      return { ok:false, kind:"perdu", at: srcId, partial: reachInDomain(srcId, srcIf), why: "Aucune machine ne porte l'adresse " + dstIp + "." };
+  } else {
+    if (!validIp(src.gw))
+      return { ok:false, kind:"local", at: srcId, why: src.name + " n'a pas de passerelle : elle ne sait pas où envoyer un paquet hors de son réseau." };
+    if (!sameNet(f0.ip, src.gw, f0.mask))
+      return { ok:false, kind:"local", at: srcId, why: "La passerelle " + src.gw + " n'appartient pas au réseau de " + src.name + " (" + netLabel(srcNet) + ")." };
+
+    const gwIf = ownerOf(src.gw);
+    if (!gwIf)
+      return { ok:false, kind:"perdu", at: srcId, partial: reachInDomain(srcId, srcIf), why: "Aucun équipement ne porte l'adresse de passerelle " + src.gw + "." };
+    if (domOf(gwIf.dev, gwIf.if) !== srcDom)
+      return { ok:false, kind:"perdu", at: srcId, partial: reachInDomain(srcId, srcIf), why: "La passerelle " + src.gw + " existe, mais aucun câble ne la relie à " + src.name + "." };
+    if (!seJoignent(srcId, srcIf, gwIf.dev, gwIf.if))
+      return { ok:false, kind:"perdu", at: srcId, partial: reachInDomain(srcId, srcIf),
+        why: "La passerelle " + src.gw + " est bien reliée à " + src.name
+           + ", mais son masque la place dans un autre réseau." };
+    if (!target)
+      return { ok:false, kind:"perdu", at: srcId, partial: reachInDomain(srcId, srcIf), why: "Aucune machine ne porte l'adresse " + dstIp + "." };
+    routeur0 = gwIf.dev; entree0 = gwIf.if;
+  }
+
+  const etapes = cheminRouteurs(routeur0, entree0, dstIp, target.dev, target.if);
+  if (!etapes)
+    return { ok:false, kind:"perdu", at: routeur0,
+      partial: routeur0 === srcId ? [srcId] : physPath(srcId, srcIf, routeur0, entree0),
+      why: dev(routeur0).name + " ne sait pas atteindre " + dstIp
+         + " : aucune de ses interfaces ne dessert cette adresse." };
+
+  let path = [], hops = [];
+  let curDev = srcId, curIf = srcIf;
+  for (const et of etapes){
+    const R = dev(et.dev);
+    /* Le premier « saut » peut être le routeur émetteur lui-même. */
+    const troncon = curDev === R.id ? [curDev] : physPath(curDev, curIf, R.id, et.entree);
+    if (!troncon)
+      return { ok:false, kind:"perdu", at: curDev, partial: path.length ? path : [srcId], why: "Le câble manque entre " + dev(curDev).name + " et " + R.name + "." };
+    path = path.length ? path.concat(troncon.slice(1)) : troncon;
+    if (R.id !== srcId) hops.push({ dev: R.id, if: et.entree, ip: R.ifaces[et.entree].ip });
+    curDev = R.id; curIf = et.sortie;
+  }
+  /* Si la destination est le routeur lui-même, le paquet y est déjà :
+     il ne reste aucun tronçon à parcourir. */
+  const last = curDev === target.dev ? [curDev]
+             : physPath(curDev, curIf, target.dev, target.if);
+  if (hops.length && hops[hops.length - 1].dev === target.dev) hops.pop();
+  if (!last)
+    return { ok:false, kind:"perdu", at: curDev, partial: path.length ? path : [srcId], why: "Le câble manque entre " + dev(curDev).name + " et " + dev(target.dev).name + "." };
+  path = path.length ? path.concat(last.slice(1)) : last;
+
+  /* Le retour. Un ping n'aboutit que si la réponse revient : on refait
+     donc le trajet en sens inverse, avec les mêmes exigences. Sans le
+     drapeau, les deux appels s'appelleraient l'un l'autre sans fin. */
+  const T = dev(target.dev);
+  const echecRetour = verifierRetour(target, f0.ip, opt, path);
+  if (echecRetour) return echecRetour;
+
+  return { ok:true, path, hops, target: target.dev };
+}
+
+/* =====================================================================
+   RENDU
+   ===================================================================== */
+const NS = "http://www.w3.org/2000/svg";
+const canvas = document.getElementById("canvas");
+const VB = { w: 900, h: 520 };
+canvas.setAttribute("viewBox", "0 0 " + VB.w + " " + VB.h);
+canvas.setAttribute("preserveAspectRatio", "xMidYMid meet");
+
+function el(tag, attrs, parent){
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+
+/* Largeur disponible à la hauteur y : la boîte est rectangulaire, sauf
+   le routeur, dont la corde du cercle se resserre vers le haut et le bas. */
+function largeurDispo(type, w, h, y){
+  if (type !== "router") return w - 10;
+  const r = w / 2;
+  const demi = Math.sqrt(Math.max(0, r*r - y*y));
+  return Math.max(24, demi * 2 - 8);
+}
+
+/* Écrit un texte centré, comprimé si besoin pour tenir dans la boîte.
+   Une adresse comme 192.168.254.255 est plus large qu'une machine. */
+function texteTenu(parent, contenu, y, taille, dispo, attrs){
+  const t = el("text", Object.assign({ x:0, y:y, "text-anchor":"middle",
+    "font-size":taille }, attrs || {}), parent);
+  t.textContent = contenu;
+  const facteur = (attrs && attrs["font-family"] === "var(--mono)") ? 0.60 : 0.55;
+  if (contenu.length * taille * facteur > dispo){
+    t.setAttribute("textLength", Math.round(dispo));
+    t.setAttribute("lengthAdjust", "spacingAndGlyphs");
+  }
+  return t;
+}
+
+function render(){
+  canvas.textContent = "";
+  const defs = el("defs", {}, canvas);
+  const pat = el("pattern", { id:"grid", width:26, height:26, patternUnits:"userSpaceOnUse" }, defs);
+  el("circle", { cx:1, cy:1, r:1, fill:"#D3DAE0" }, pat);
+  el("rect", { x:0, y:0, width:VB.w, height:VB.h, fill:"url(#grid)" }, canvas);
+
+  const gLinks = el("g", {}, canvas);
+  const gDev = el("g", {}, canvas);
+
+  S.links.forEach(l => {
+    const A = dev(l.a.dev), B = dev(l.b.dev);
+    if (!A || !B) return;
+    const g = el("g", { class:"link", "data-link": l.id, style:"cursor:pointer" }, gLinks);
+    el("line", { x1:A.x, y1:A.y, x2:B.x, y2:B.y,
+      stroke:"transparent", "stroke-width":22 }, g);
+    el("line", { x1:A.x, y1:A.y, x2:B.x, y2:B.y,
+      stroke:"var(--trace)", "stroke-width":2.5, "stroke-linecap":"round",
+      "data-wire": l.id }, g);
+  });
+
+  S.devices.forEach(d => {
+    const spec = SPEC[d.type];
+    const g = el("g", { class:"dev", "data-dev": d.id,
+      transform:"translate(" + d.x + "," + d.y + ")", style:"cursor:pointer" }, gDev);
+    const sel = S.sel === d.id;
+    const w = spec.w, h = spec.h;
+
+    if (d.type === "router"){
+      el("circle", { cx:0, cy:0, r:w/2, fill:"#FBE3D2",
+        stroke: sel ? "var(--signal)" : "var(--ink)", "stroke-width": sel ? 3 : 1.8 }, g);
+    } else {
+      const fill = d.type === "switch" ? "#DDE3E8" : d.type === "server" ? "#DCEDE5" : "#E3ECF3";
+      el("rect", { x:-w/2, y:-h/2, width:w, height:h, rx:5, fill,
+        stroke: sel ? "var(--signal)" : "var(--ink)", "stroke-width": sel ? 3 : 1.8 }, g);
+    }
+
+    const yNom = d.type === "switch" ? 4 : -h/2 + 17;
+    texteTenu(g, d.name, yNom, 13, largeurDispo(d.type, w, h, yNom - 4),
+      { "font-family":"var(--sans)", "font-weight":600, fill:"var(--ink)" });
+
+    if (d.type !== "switch"){
+      const ip = d.ifaces.map(f => f.ip).filter(Boolean);
+      ip.slice(0,2).forEach((v, i) => {
+        const y = -h/2 + 33 + i*13;
+        texteTenu(g, v, y, d.type === "router" ? 9.5 : 10,
+          largeurDispo(d.type, w, h, y - 3),
+          { "font-family":"var(--mono)", fill:"var(--ink-soft)" });
+      });
+      /* Une adresse impossible reste signalée sur le plan, même panneau fermé. */
+      if (d.ifaces.some(f => roleAdresse(f.ip, f.mask))){
+        const bx = w/2 - 4, by = -h/2 + 4;
+        const g2 = el("g", { transform:"translate(" + bx + "," + by + ")" }, g);
+        el("circle", { r:8, fill:"var(--fail)", stroke:"#fff", "stroke-width":1.6 }, g2);
+        const ex = el("text", { x:0, y:3.6, "text-anchor":"middle", fill:"#fff",
+          "font-family":"var(--sans)", "font-size":11, "font-weight":700 }, g2);
+        ex.textContent = "!";
+      }
+      if (d.type === "server"){
+        const badge = [d.web ? "web" : null, d.dnsSrv ? "dns" : null].filter(Boolean).join(" · ");
+        if (badge)
+          texteTenu(g, badge, h/2 - 6, 9.5, largeurDispo(d.type, w, h, h/2 - 9),
+            { "font-family":"var(--mono)", fill:"var(--ok)" });
+      }
+    }
+  });
+
+  el("g", { id:"fx" }, canvas);
+
+  /* Numéros d'interface, posés le long de chaque câble au départ du
+     routeur : c'est ce qui permet de lire l'interface 1 sur le schéma.
+     Dessinés en dernier pour rester lisibles pendant l'animation. */
+  const gPort = el("g", {}, canvas);
+  S.links.forEach(l => {
+    [[l.a, l.b], [l.b, l.a]].forEach(pair => {
+      const end = pair[0], far = pair[1];
+      const R = dev(end.dev), O = dev(far.dev);
+      if (!R || !O || R.type !== "router" || end.if == null) return;
+
+      const dx = O.x - R.x, dy = O.y - R.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len, uy = dy / len;      /* le long du câble */
+      const px = -uy, py = ux;                 /* perpendiculaire */
+      const d0 = SPEC.router.w / 2 + 15;
+      const x = R.x + ux * d0 + px * 11;
+      const y = R.y + uy * d0 + py * 11;
+      const sel = S.sel === R.id;
+
+      const g = el("g", {}, gPort);
+      el("circle", { cx:x, cy:y, r:9.5,
+        fill: sel ? "var(--signal)" : "#fff",
+        stroke: sel ? "var(--signal)" : "var(--ink)", "stroke-width":1.6 }, g);
+      const n = el("text", { x:x, y:y + 3.6, "text-anchor":"middle",
+        "font-family":"var(--sans)", "font-size":11, "font-weight":700,
+        fill: sel ? "#fff" : "var(--ink)" }, g);
+      n.textContent = String(end.if + 1);
+
+      /* Le nom complet n'apparaît que sur le routeur sélectionné. */
+      const nom = R.ifaces[end.if] && R.ifaces[end.if].name && R.ifaces[end.if].name.trim();
+      if (sel && nom){
+        const tx = el("text", {
+          x: x + ux * 13, y: y + uy * 13 + 4,
+          "text-anchor": ux < -0.25 ? "end" : (ux > 0.25 ? "start" : "middle"),
+          "font-family":"var(--sans)", "font-size":10.5, "font-weight":600,
+          fill:"var(--signal)" }, g);
+        tx.textContent = nom;
+      }
+    });
+  });
+
+  document.getElementById("hint").style.display = S.devices.length ? "none" : "block";
+  refreshSources();
+  autoSave();
+}
+
+/* ---------- coordonnées pointeur -> SVG ---------- */
+function svgPoint(cx, cy){
+  const pt = canvas.createSVGPoint();
+  pt.x = cx; pt.y = cy;
+  return pt.matrixTransform(canvas.getScreenCTM().inverse());
+}
+function toSvg(evt){ return svgPoint(evt.clientX, evt.clientY); }
+
+/* =====================================================================
+   ZOOM ET DÉPLACEMENT DU PLAN
+   Le zoom agit sur la fenêtre du dessin, pas sur la page : les panneaux
+   et les boutons gardent leur taille.
+   ===================================================================== */
+const view = { x:0, y:0, w:VB.w, h:VB.h };
+const ZMIN = VB.w / 4.5;      /* le plus zoomé */
+const ZMAX = VB.w * 1.6;      /* le plus large */
+
+function applyView(){
+  canvas.setAttribute("viewBox",
+    view.x + " " + view.y + " " + view.w + " " + view.h);
+}
+
+function zoomAt(cx, cy, k){
+  const avant = svgPoint(cx, cy);
+  const nw = Math.max(ZMIN, Math.min(ZMAX, view.w / k));
+  const r = nw / view.w;
+  if (r === 1) return;
+  view.w = nw; view.h *= r;
+  applyView();
+  const apres = svgPoint(cx, cy);
+  view.x += avant.x - apres.x;
+  view.y += avant.y - apres.y;
+  applyView();
+}
+
+function panBy(cx0, cy0, cx1, cy1){
+  const a = svgPoint(cx0, cy0), b = svgPoint(cx1, cy1);
+  view.x -= (b.x - a.x); view.y -= (b.y - a.y);
+  applyView();
+}
+
+function resetView(){
+  view.x = 0; view.y = 0; view.w = VB.w; view.h = VB.h;
+  applyView();
+}
+
+/* ---- pincement à deux doigts ---- */
+const pointers = new Map();
+let pinch = null;
+
+function pinchUpdate(){
+  const pts = [...pointers.values()];
+  if (pts.length < 2) return;
+  const [p1, p2] = pts;
+  const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+  const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+  if (pinch && pinch.dist > 0){
+    panBy(pinch.mx, pinch.my, mx, my);
+    if (dist > 0) zoomAt(mx, my, dist / pinch.dist);
+  }
+  pinch = { dist, mx, my };
+}
+
+/* =====================================================================
+   INTERACTIONS — événements pointeur (souris, stylet ET doigt)
+   ===================================================================== */
+let drag = null;
+let pan = null;
+
+canvas.addEventListener("pointerdown", e => {
+  pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  if (pointers.size === 2){          /* second doigt : on passe au zoom */
+    drag = null; pan = null; pinch = null;
+    pinchUpdate();
+    return;
+  }
+  if (pointers.size > 2) return;
+
+  const devNode = e.target.closest("[data-dev]");
+  const linkNode = e.target.closest("[data-link]");
+
+  if (S.mode === "cut" && linkNode){
+    snapshot();
+    S.links = S.links.filter(l => l.id !== linkNode.dataset.link);
+    render();
+    return;
+  }
+  if (S.mode === "erase"){
+    if (devNode){
+      snapshot();
+      const d = dev(devNode.dataset.dev);
+      removeDevice(devNode.dataset.dev);
+      render(); showConfig();
+      flash("« " + d.name + " » supprimé. Touchez un autre élément, ou « Supprimer » pour quitter.");
+    } else if (linkNode){
+      snapshot();
+      S.links = S.links.filter(l => l.id !== linkNode.dataset.link);
+      render();
+      flash("Câble supprimé. Touchez un autre élément, ou « Supprimer » pour quitter.");
+    }
+    return;
+  }
+  if (!devNode){
+    if (!linkNode && S.mode === "select")      /* glisser le fond = déplacer le plan */
+      pan = { x:e.clientX, y:e.clientY };
+    return;
+  }
+  const id = devNode.dataset.dev;
+
+  if (S.mode === "link"){
+    if (!S.pending){ S.pending = id; select(id); flash("Touchez le second équipement."); }
+    else {
+      snapshot();
+      const err = connect(S.pending, id);
+      S.pending = null; setMode("select");
+      if (err) flash(err); else render();
+    }
+    return;
+  }
+
+  select(id);
+  const p = toSvg(e);
+  const d = dev(id);
+  drag = { id, dx: p.x - d.x, dy: p.y - d.y, moved: false };
+  canvas.setPointerCapture(e.pointerId);
+});
+
+canvas.addEventListener("pointermove", e => {
+  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  if (pointers.size >= 2){ pinchUpdate(); return; }
+  if (pan){
+    panBy(pan.x, pan.y, e.clientX, e.clientY);
+    pan = { x:e.clientX, y:e.clientY };
+    return;
+  }
+  if (!drag) return;
+  const p = toSvg(e);
+  const d = dev(drag.id);
+  const nx = Math.max(40, Math.min(VB.w - 40, p.x - drag.dx));
+  const ny = Math.max(34, Math.min(VB.h - 34, p.y - drag.dy));
+  if (Math.abs(nx - d.x) > 1 || Math.abs(ny - d.y) > 1) drag.moved = true;
+  d.x = nx; d.y = ny;
+  render();
+});
+
+function endDrag(e){
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) pinch = null;
+  pan = null;
+  if (!drag) return;
+  try { canvas.releasePointerCapture(e.pointerId); } catch(_){}
+  drag = null;
+}
+canvas.addEventListener("pointerup", endDrag);
+canvas.addEventListener("pointercancel", endDrag);
+
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.12 : 1 / 1.12);
+}, { passive:false });
+
+function centreEcran(){
+  const r = canvas.getBoundingClientRect();
+  return [r.left + r.width / 2, r.top + r.height / 2];
+}
+document.getElementById("z-in").onclick  = () => zoomAt(...centreEcran(), 1.3);
+document.getElementById("z-out").onclick = () => zoomAt(...centreEcran(), 1 / 1.3);
+document.getElementById("z-fit").onclick = resetView;
+
+/* =====================================================================
+   ACCÈS PROFESSEUR
+   Ce mot de passe n'est PAS un verrou : tout le contenu de cette page est
+   lisible par qui sait ouvrir le code source. C'est un garde-fou contre le
+   raccourci, pas une protection.
+
+   Pour le changer : dans l'application, cliquez la clé, entrez le mot de
+   passe actuel, puis « Changer le mot de passe ». L'application calcule
+   la ligne a recopier ci-dessous. Aucune console n'est necessaire.
+
+   ATTENTION : la ligne ci-dessous porte encore le mot de passe livre, en
+   clair. La remplacer par celle que l'application calcule le fait
+   disparaitre du fichier. A faire AVANT de distribuer l'application.
+   ===================================================================== */
+const EMPREINTE_PROF = 3626314642;   /* mot de passe : snt2026 */
+const CLE_PROF = "atelier-reseau-prof";
+
+function empreinte(txt){
+  let h = 2166136261;
+  for (const c of String(txt).trim().toLowerCase())
+    h = Math.imul(h ^ c.codePointAt(0), 16777619);
+  return h >>> 0;
+}
+window.empreinte = empreinte;
+
+let prof = false;
+try { prof = localStorage.getItem(CLE_PROF) === "1"; } catch(_){}
+
+function majProf(){
+  ["btn-load", "btn-diag"].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.style.display = prof ? "" : "none";
+  });
+  document.getElementById("btn-key").classList.toggle("on", prof);
+  if (!prof && typeof diag !== "undefined" && diag){
+    diag = false;
+    document.getElementById("btn-diag").classList.remove("on");
+  }
+}
+
+function panneauMotDePasse(){
+  openModal("Changer le mot de passe",
+    '<p style="margin-top:0" class="muted">Le mot de passe est inscrit dans le '
+    + 'fichier de l\'application. Choisissez-en un, puis recopiez la ligne '
+    + 'obtenue dans le fichier avant de le distribuer.</p>'
+    + '<div class="field"><label for="np">Nouveau mot de passe</label>'
+    + '<input class="named" id="np" autocomplete="off" placeholder="ex. reseau-2de"></div>'
+    + '<button class="go" id="np-go" style="width:100%">Calculer la ligne</button>'
+    + '<div id="np-out" style="margin-top:13px"></div>');
+
+  const champ = document.getElementById("np");
+  const sortie = document.getElementById("np-out");
+
+  const calculer = () => {
+    const mdp = champ.value.trim();
+    if (!mdp){ champ.focus(); return; }
+    const ligne = "const EMPREINTE_PROF = " + empreinte(mdp) + ";";
+    sortie.innerHTML =
+      '<p class="eyebrow">Ligne à recopier</p>'
+      + '<textarea id="np-line" readonly style="height:52px">' + esc(ligne) + '</textarea>'
+      + '<button id="np-copy" style="width:100%;margin:8px 0">Copier la ligne</button>'
+      + '<p id="np-msg" class="muted" style="min-height:1.2em;margin:0 0 10px"></p>'
+      + '<p class="muted" style="font-size:12.5px;border-top:1px solid var(--rule);padding-top:9px">'
+      + '<strong>Où la coller :</strong><br>'
+      + '1. Ouvrez <em>reseau-atelier.html</em> avec un éditeur de texte '
+      + '(Bloc-notes sur Windows, TextEdit sur Mac).<br>'
+      + '2. Cherchez le nombre <code>' + EMPREINTE_PROF + '</code> — il n\'apparaît '
+      + 'qu\'à un seul endroit du fichier.<br>'
+      + '3. Remplacez la ligne entière par celle ci-dessus, puis enregistrez.<br>'
+      + '4. Rechargez la page : le nouveau mot de passe est actif.</p>'
+      + '<p style="color:var(--fail);font-size:12.5px;margin:8px 0 0">'
+      + 'Tant que le fichier n\'est pas modifié, l\'ancien mot de passe reste '
+      + 'le seul valable.<br>La ligne remplacée peut contenir un mot de passe '
+      + 'écrit en clair : la remplacer le fait disparaître du fichier.</p>';
+
+    document.getElementById("np-copy").onclick = async () => {
+      const zone = document.getElementById("np-line");
+      const dit = t => document.getElementById("np-msg").innerHTML =
+        '<span style="color:var(--ok)">' + t + '</span>';
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          await navigator.clipboard.writeText(zone.value); dit("Ligne copiée."); return;
+        }
+      } catch(_){}
+      zone.focus(); zone.setSelectionRange(0, zone.value.length);
+      try { if (document.execCommand && document.execCommand("copy")){ dit("Ligne copiée."); return; } }
+      catch(_){}
+      document.getElementById("np-msg").textContent = "Ligne sélectionnée : copiez-la à la main.";
+    };
+  };
+
+  document.getElementById("np-go").onclick = calculer;
+  champ.addEventListener("keydown", e => { if (e.key === "Enter") calculer(); });
+  champ.focus();
+}
+
+function panneauProf(){
+  if (prof){
+    openModal("Mode professeur",
+      '<p style="margin-top:0">Le mode professeur est actif : les boutons '
+      + '<em>Exemples</em> et <em>Aide au diagnostic</em> sont accessibles.</p>'
+      + '<button id="prof-pw" style="width:100%;margin-bottom:8px">Changer le mot de passe</button>'
+      + '<button class="go" id="prof-out" style="width:100%">Quitter le mode professeur</button>');
+    document.getElementById("prof-pw").onclick = panneauMotDePasse;
+    document.getElementById("prof-out").onclick = () => {
+      prof = false;
+      try { localStorage.removeItem(CLE_PROF); } catch(_){}
+      majProf(); modal.close();
+    };
+    return;
+  }
+  openModal("Accès professeur",
+    '<div class="field"><label for="pw">Mot de passe</label>'
+    + '<input type="password" id="pw" autocomplete="off"></div>'
+    + '<div class="chk"><input type="checkbox" id="pw-keep">'
+    + '<label for="pw-keep">Rester en mode professeur sur cet appareil</label></div>'
+    + '<p id="pw-msg" class="muted" style="min-height:1.2em;margin:0 0 10px"></p>'
+    + '<button class="go" id="pw-go" style="width:100%">Valider</button>');
+
+  const champ = document.getElementById("pw");
+  const valider = () => {
+    if (empreinte(champ.value) !== EMPREINTE_PROF){
+      document.getElementById("pw-msg").innerHTML =
+        '<span style="color:var(--fail)">Mot de passe incorrect.</span>';
+      champ.value = ""; champ.focus();
+      return;
+    }
+    prof = true;
+    if (document.getElementById("pw-keep").checked){
+      try { localStorage.setItem(CLE_PROF, "1"); } catch(_){}
+    }
+    majProf(); modal.close();
+  };
+  document.getElementById("pw-go").onclick = valider;
+  champ.addEventListener("keydown", e => { if (e.key === "Enter") valider(); });
+  champ.focus();
+}
+
+/* =====================================================================
+   TIROIR : configuration et console
+   Le plan occupe tout l'écran ; les deux panneaux s'ouvrent à la demande.
+   ===================================================================== */
+const side = document.getElementById("side");
+
+function ouvrir(quoi){                 /* "config", "console" ou null */
+  side.dataset.open = quoi || "none";
+  document.querySelector("main").classList.toggle("panneau", !!quoi);
+  document.getElementById("tab-config").classList.toggle("on", quoi === "config");
+  document.getElementById("tab-console").classList.toggle("on", quoi === "console");
+  document.getElementById("btn-config").classList.toggle("on", quoi === "config");
+  document.getElementById("btn-console").classList.toggle("on", quoi === "console");
+}
+function bascule(quoi){ ouvrir(side.dataset.open === quoi ? null : quoi); }
+
+document.getElementById("btn-config").onclick  = () => bascule("config");
+document.getElementById("btn-console").onclick = () => bascule("console");
+document.getElementById("tab-config").onclick  = () => ouvrir("config");
+document.getElementById("tab-console").onclick = () => ouvrir("console");
+document.getElementById("side-close").onclick  = () => ouvrir(null);
+
+function select(id){
+  S.sel = id; render(); showConfig();
+  ouvrir("config");                    /* toucher un équipement ouvre ses réglages */
+}
+
+function setMode(m){
+  S.mode = m;
+  if (m !== "link") S.pending = null;
+  document.getElementById("btn-link").classList.toggle("on", m === "link");
+  document.getElementById("btn-cut").classList.toggle("on", m === "cut");
+  document.getElementById("btn-erase").classList.toggle("on", m === "erase");
+}
+
+/* =====================================================================
+   PANNEAU DE CONFIGURATION
+   ===================================================================== */
+const cfg = document.getElementById("config-body");
+
+/* Texte de l'alerte pour une interface mal adressée. */
+function texteAlerte(f){
+  const rle = roleAdresse(f.ip, f.mask);
+  if (!rle) return "";
+  const plage = plageUtilisable(f.ip, f.mask);
+  return esc(f.ip) + " est " + nomRole(rle) + " : aucune machine ne peut la porter."
+       + (plage ? "<br>Utilisables ici : " + esc(plage) + "." : "");
+}
+
+/* Mise à jour immédiate, sans reconstruire le panneau : reconstruire
+   ferait perdre le curseur à l'élève au milieu de sa saisie. */
+function majAlerte(d, i){
+  const zone = document.getElementById("alerte-" + i);
+  if (!zone) return;
+  const f = d.ifaces[i];
+  zone.innerHTML = texteAlerte(f);
+  const champ = cfg.querySelector('[data-if="' + i + '"][data-k="ip"]');
+  if (champ) champ.classList.toggle("faute", !!roleAdresse(f.ip, f.mask));
+}
+
+function showConfig(){
+  const d = dev(S.sel);
+  if (!d){ cfg.innerHTML = '<p class="muted">Touchez un équipement pour le configurer.</p>'; return; }
+  let h = '<div class="field"><label>Nom</label>'
+        + '<input class="named" id="f-name" value="' + esc(d.name) + '"></div>';
+
+  if (d.type === "switch"){
+    h += '<p class="muted">Un switch, ou commutateur, relie les machines d\'un même réseau. '
+       + 'Il n\'a pas d\'adresse IP.</p>';
+  } else {
+    d.ifaces.forEach((f, i) => {
+      /* Prévenir tout de suite, sans attendre un ping qui échoue. */
+      const rle = roleAdresse(f.ip, f.mask);
+      const plage = plageUtilisable(f.ip, f.mask);
+      const alerte = '<p class="alerte" id="alerte-' + i + '">'
+        + (rle ? texteAlerte(f) : '') + '</p>';
+      const cls = rle ? ' class="faute"' : '';
+      if (d.type === "router"){
+        const to = linkedTo(d.id, i);
+        h += '<div class="field"><div class="if-head">'
+           + '<span>Interface ' + (i+1)
+           + '<span class="muted" style="font-size:11px"> &middot; '
+           + (to ? 'reliée à ' + esc(to) : 'non reliée') + '</span></span>'
+           + (d.ifaces.length > 1
+              ? '<button class="mini" data-delif="' + i + '" '
+                + 'title="Retirer cette interface">Retirer</button>' : '')
+           + '</div>'
+           + '<input class="named" data-if="' + i + '" data-k="name" value="' + esc(f.name || "")
+           + '" placeholder="nom, ex. « côté salle info »" style="margin-bottom:5px">'
+           + '<div class="row">'
+           + '<input' + cls + ' data-if="' + i + '" data-k="ip" value="' + esc(f.ip) + '" placeholder="192.168.1.254" inputmode="decimal">'
+           + '<input data-if="' + i + '" data-k="mask" value="' + esc(f.mask) + '" placeholder="255.255.255.0" inputmode="decimal">'
+           + '</div>' + alerte + '</div>';
+      } else {
+        h += '<div class="field"><label>Adresse IP</label>'
+           + '<div class="row">'
+           + '<input' + cls + ' data-if="' + i + '" data-k="ip" value="' + esc(f.ip) + '" placeholder="192.168.1.1" inputmode="decimal">'
+           + '<input data-if="' + i + '" data-k="mask" value="' + esc(f.mask) + '" placeholder="255.255.255.0" inputmode="decimal">'
+           + '</div>' + alerte + '</div>';
+      }
+    });
+    if (d.type === "router")
+      h += '<button id="f-addif" style="width:100%;margin-bottom:9px">Ajouter une interface</button>';
+    if (d.type !== "router"){
+      h += '<div class="field"><label>Passerelle</label>'
+         + '<input id="f-gw" value="' + esc(d.gw) + '" placeholder="192.168.1.254" inputmode="decimal"></div>'
+         + '<div class="field"><label>Serveur DNS</label>'
+         + '<input id="f-dns" value="' + esc(d.dns) + '" placeholder="laisser vide" inputmode="decimal"></div>';
+    }
+    if (d.type === "server"){
+      h += '<div class="chk"><input type="checkbox" id="f-web"' + (d.web?" checked":"") + '><label for="f-web">Service web</label></div>'
+         + '<div class="chk"><input type="checkbox" id="f-dnssrv"' + (d.dnsSrv?" checked":"") + '><label for="f-dnssrv">Service DNS</label></div>';
+      if (d.web)
+        h += '<button id="f-edit" style="width:100%;margin-bottom:9px">Modifier la page (index.html)</button>';
+      if (d.dnsSrv){
+        h += '<p class="eyebrow" style="margin-top:12px">Table du DNS</p>';
+        d.records.forEach((r, i) => {
+          h += '<div class="row" style="margin-bottom:6px">'
+             + '<input data-rec="' + i + '" data-k="name" class="named" value="' + esc(r.name) + '" placeholder="www.snt.fr">'
+             + '<input data-rec="' + i + '" data-k="ip" value="' + esc(r.ip) + '" placeholder="192.168.2.10" inputmode="decimal">'
+             + '</div>';
+        });
+        h += '<button id="f-addrec" style="width:100%;margin-bottom:9px">Ajouter un nom</button>';
+      }
+    }
+    if (d.type === "pc" || d.type === "server")
+      h += '<button id="f-browse" style="width:100%;margin-bottom:9px">Ouvrir le navigateur</button>';
+  }
+  h += '<button id="f-del" style="width:100%;color:var(--fail)">Supprimer ' + esc(d.name) + '</button>';
+  cfg.innerHTML = h;
+  wireConfig(d);
+}
+
+function wireConfig(d){
+  const q = s => cfg.querySelector(s);
+  q("#f-name").oninput = e => { d.name = e.target.value; render(); };
+  cfg.querySelectorAll("[data-if]").forEach(inp => {
+    inp.oninput = e => {
+      const k = e.target.dataset.k;
+      const i = +e.target.dataset.if;
+      d.ifaces[i][k] = k === "name" ? e.target.value : e.target.value.trim();
+      if (k !== "name"){ majAlerte(d, i); render(); }
+    };
+    /* En quittant le champ, on interpelle franchement : une note en petit
+       sous le champ passe inaperçue neuf fois sur dix. */
+    inp.onblur = e => {
+      const k = e.target.dataset.k;
+      if (k === "name") return;
+      const i = +e.target.dataset.if;
+      const f = d.ifaces[i];
+      if (roleAdresse(f.ip, f.mask)) alerteAdresse(d, i);
+    };
+  });
+  cfg.querySelectorAll("[data-rec]").forEach(inp => {
+    inp.oninput = e => { d.records[+e.target.dataset.rec][e.target.dataset.k] = e.target.value.trim(); };
+  });
+  const gw = q("#f-gw"); if (gw) gw.oninput = e => d.gw = e.target.value.trim();
+  const dn = q("#f-dns"); if (dn) dn.oninput = e => d.dns = e.target.value.trim();
+  const w = q("#f-web"); if (w) w.onchange = e => { d.web = e.target.checked; render(); showConfig(); };
+  const ds = q("#f-dnssrv"); if (ds) ds.onchange = e => {
+    d.dnsSrv = e.target.checked;
+    if (d.dnsSrv && !d.records.length) d.records.push({ name:"", ip:"" });
+    render(); showConfig();
+  };
+  const ed = q("#f-edit"); if (ed) ed.onclick = () => editPage(d);
+  const ar = q("#f-addrec"); if (ar) ar.onclick = () => { d.records.push({ name:"", ip:"" }); showConfig(); };
+  const ai = q("#f-addif");
+  if (ai) ai.onclick = () => {
+    snapshot(); d.ifaces.push({ ip:"", mask:"", name:"" }); render(); showConfig();
+  };
+  cfg.querySelectorAll("[data-delif]").forEach(b => {
+    b.onclick = () => retirerInterface(d, +b.dataset.delif);
+  });
+  const br = q("#f-browse"); if (br) br.onclick = () => browse(d);
+  q("#f-del").onclick = () => { snapshot(); removeDevice(d.id); render(); showConfig(); };
+}
+
+const PAGE_DEFAUT = [
+  '<!DOCTYPE html>',
+  '<html lang="fr">',
+  '<head>',
+  '  <meta charset="utf-8">',
+  '  <title>Site de la SNT</title>',
+  '</head>',
+  '<body>',
+  '  <h1>Bienvenue !</h1>',
+  '  <p>Cette page est fournie par le serveur web.</p>',
+  '  <p>Modifiez-la : changez le titre, ajoutez un paragraphe.</p>',
+  '</body>',
+  '</html>'
+].join("\n");
+
+/* Les anciens réseaux enregistrés n'ont qu'un titre et un texte : on les
+   convertit en page HTML la première fois qu'on y touche. */
+function pageOf(d){
+  if (d.html != null) return d.html;
+  if (d.title || d.text){
+    d.html = [
+      '<!DOCTYPE html>', '<html lang="fr">', '<head>', '  <meta charset="utf-8">',
+      '  <title>' + esc(d.title || "Page") + '</title>', '</head>', '<body>',
+      '  <h1>' + esc(d.title || "") + '</h1>',
+      '  <p>' + esc(d.text || "") + '</p>', '</body>', '</html>'
+    ].join("\n");
+  } else {
+    d.html = PAGE_DEFAUT;
+  }
+  return d.html;
+}
+
+/* Le titre affiché par le navigateur, lu dans la balise <title>. */
+function pageTitle(html){
+  try {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const t = doc.querySelector("title");
+    if (t && t.textContent.trim()) return t.textContent.trim();
+  } catch(_){}
+  return "Page sans titre";
+}
+
+/* Retirer une interface : le câble qui y était branché disparaît avec
+   elle, et les interfaces suivantes sont renumérotées. */
+function retirerInterface(d, i){
+  snapshot();
+  const avant = S.links.length;
+  S.links = S.links.filter(l =>
+    !((l.a.dev === d.id && l.a.if === i) || (l.b.dev === d.id && l.b.if === i)));
+  const cableRetire = S.links.length < avant;
+  S.links.forEach(l => {
+    if (l.a.dev === d.id && l.a.if != null && l.a.if > i) l.a.if--;
+    if (l.b.dev === d.id && l.b.if != null && l.b.if > i) l.b.if--;
+  });
+  d.ifaces.splice(i, 1);
+  render(); showConfig();
+  if (cableRetire)
+    flash("Interface " + (i + 1) + " retirée de " + d.name
+        + " : le câble qui y était branché a été supprimé. « Annuler » revient en arrière.");
+}
+
+function esc(s){ return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+/* =====================================================================
+   CONSOLE
+   ===================================================================== */
+const logBox = document.getElementById("log");
+function say(txt, cls){
+  const p = document.createElement("p");
+  if (cls) p.className = cls;
+  p.textContent = txt;
+  logBox.appendChild(p);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+function clearLog(){ logBox.textContent = ""; }
+function flash(msg){ clearLog(); say(msg, "dim"); ouvrir("console"); }
+
+function refreshSources(){
+  const sel = document.getElementById("src");
+  const cur = sel.value;
+  sel.textContent = "";
+  S.devices.filter(d => d.type !== "switch").forEach(d => {
+    const o = document.createElement("option");
+    o.value = d.id; o.textContent = d.name;
+    sel.appendChild(o);
+  });
+  if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+}
+
+let diag = false;   /* aide au diagnostic : coupée par défaut */
+
+/* Sortie au format d'un vrai ping, comme dans Filius. */
+function pingReport(dstIp, res){
+  const n = 4;
+  if (res.ok && res.diffusion){
+    say("PING " + dstIp + " (diffusion)", "dim");
+    res.reponses.forEach(r => {
+      const ms = 8 + Math.round(Math.random() * 30);
+      say("Depuis " + r.ip + " : icmp_seq=1 ttl=64 temps=" + ms + " ms  ("
+        + dev(r.dev).name + ")", "ok");
+    });
+    say("--- statistiques de " + dstIp + " ---", "dim");
+    say(res.reponses.length + " machine(s) du réseau ont répondu.", "ok");
+    return;
+  }
+  if (res.ok){
+    const ttl = 64 - (res.hops ? res.hops.length : 0);
+    say("PING " + dstIp + " (" + dstIp + ")", "dim");
+    for (let i = 1; i <= n; i++){
+      const ms = 8 + Math.round(Math.random() * 30) + (res.hops.length * 12);
+      say("Depuis " + dstIp + " : icmp_seq=" + i + " ttl=" + ttl + " temps=" + ms + " ms", "ok");
+    }
+    say("--- statistiques de " + dstIp + " ---", "dim");
+    say(n + " paquets transmis, " + n + " reçus, 0 % perdus", "ok");
+  } else {
+    say("PING " + dstIp + " (" + dstIp + ")", "dim");
+    for (let i = 1; i <= n; i++)
+      say("Depuis " + dstIp + " : icmp_seq=" + i + "   Délai dépassé !", "ko");
+    say("--- statistiques de " + dstIp + " ---", "dim");
+    say(n + " paquets transmis, 0 reçu, 100 % perdus", "ko");
+  }
+}
+
+function runPing(){
+  ouvrir("console");
+  const srcId = document.getElementById("src").value;
+  const raw = document.getElementById("dst").value.trim();
+  if (!srcId || !raw) return;
+  const src = dev(srcId);
+  clearLog();
+  say(src.name + " > ping " + raw, "cmd");
+
+  const r = resolve(raw, srcId);
+  if (r.error){ say(r.error, "ko"); return; }
+  if (r.via) say(raw + " → " + r.ip + "  (résolu par " + r.via + ")", "dim");
+
+  const res = deliver(srcId, r.ip);
+
+  /* Défaut de configuration de la machine elle-même : elle n'émet rien. */
+  if (!res.ok && res.kind === "local"){
+    say(res.why, "ko");
+    if (diag) markFail(res.at);
+    return;
+  }
+
+  animate(res.ok ? res.path : (res.partial || [srcId]),
+          { roundTrip: res.ok, fail: !res.ok },
+          () => {
+            pingReport(r.ip, res);
+            if (res.ok && !res.diffusion && res.hops.length)
+              say(res.hops.length + " routeur(s) traversé(s).", "dim");
+            if (!res.ok && diag){
+              say("Diagnostic : " + res.why, "dim");
+              markFail(res.at);
+            }
+          });
+}
+
+function runTrace(){
+  ouvrir("console");
+  const srcId = document.getElementById("src").value;
+  const raw = document.getElementById("dst").value.trim();
+  if (!srcId || !raw) return;
+  const src = dev(srcId);
+  clearLog();
+  say(src.name + " > traceroute " + raw, "cmd");
+
+  const r = resolve(raw, srcId);
+  if (r.error){ say(r.error, "ko"); return; }
+
+  const res = deliver(srcId, r.ip);
+  if (res.diffusion){
+    say("traceroute ne s'utilise pas sur une adresse de diffusion : "
+      + "elle ne désigne pas une machine, mais tout le réseau.", "ko");
+    return;
+  }
+  if (!res.ok && res.kind === "local"){
+    say(res.why, "ko");
+    if (diag) markFail(res.at);
+    return;
+  }
+
+  animate(res.ok ? res.path : (res.partial || [srcId]),
+          { fail: !res.ok },
+          () => {
+            say("Vers " + r.ip + ", 20 sauts au maximum", "dim");
+            let n = 1;
+            (res.hops || []).forEach(h => {
+              const r = dev(h.dev);
+              const nom = (h.if != null && r.ifaces[h.if] && r.ifaces[h.if].name
+                           && r.ifaces[h.if].name.trim())
+                        ? r.name + " — " + r.ifaces[h.if].name.trim()
+                        : r.name;
+              say(" " + n++ + "   " + h.ip + "   (" + nom + ")");
+            });
+            if (res.ok){
+              say(" " + n + "   " + r.ip + "   (" + dev(res.target).name + ")", "ok");
+            } else {
+              say(" " + n + "   *  *  *", "ko");
+              if (diag){ say("Diagnostic : " + res.why, "dim"); markFail(res.at); }
+            }
+          });
+}
+
+/* =====================================================================
+   ANIMATION
+   Le paquet parcourt le chemin, les câbles s'allument derrière lui,
+   et il revient. Quand ça casse, il s'arrête là où ça casse.
+   ===================================================================== */
+const reduced = typeof window.matchMedia === "function"
+  && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const SPEEDS = { lent: 1500, normal: 750, rapide: 330 };
+function segMs(){
+  const sel = document.getElementById("speed");
+  return SPEEDS[sel ? sel.value : "normal"] || 750;
+}
+
+let animGen = 0;
+
+function animate(path, opts, done){
+  opts = opts || {};
+  const fx = document.getElementById("fx");
+  const gen = ++animGen;
+  if (!fx){ done && done(); return; }
+  fx.textContent = "";
+  if (!path || !path.length) { done && done(); return; }
+  if (!Array.isArray(path[0]) && path.length < 2){ done && done(); return; }
+
+  const colour = opts.fail ? "var(--fail)" : "var(--ok)";
+
+  /* Un seul chemin, ou plusieurs en parallele pour une diffusion. */
+  const chemins = Array.isArray(path[0]) ? path : [path];
+  const voies = chemins.map(ch => {
+    const pts = ch.map(id => { const d = dev(id); return { x: d.x, y: d.y }; });
+    const segs = [];
+    for (let i = 0; i < pts.length - 1; i++)
+      segs.push(el("line", { x1:pts[i].x, y1:pts[i].y, x2:pts[i+1].x, y2:pts[i+1].y,
+        stroke: colour, "stroke-width":6, "stroke-linecap":"round", opacity:0 }, fx));
+    const pk = el("g", { opacity:0 }, fx);
+    el("rect", { x:-13, y:-9, width:26, height:18, rx:3,
+      fill:"var(--signal)", stroke:"#fff", "stroke-width":2 }, pk);
+    el("line", { x1:-13, y1:-9, x2:0, y2:1, stroke:"#fff", "stroke-width":1.4 }, pk);
+    el("line", { x1:13, y1:-9, x2:0, y2:1, stroke:"#fff", "stroke-width":1.4 }, pk);
+    return { pts, segs, pk };
+  });
+  const pts = voies[0].pts;
+
+  const per = segMs();
+
+  function leg(forward, cb){
+    const lit = forward ? 0.5 : 0.85;
+    let restants = voies.length;
+    const fini = () => { if (--restants === 0) cb(); };
+
+    voies.forEach(v => {
+      const order = forward ? v.pts : v.pts.slice().reverse();
+      const sgs   = forward ? v.segs : v.segs.slice().reverse();
+      const place = (x, y) => {
+        v.pk.setAttribute("opacity", 1);
+        v.pk.setAttribute("transform", "translate(" + x + "," + y + ")");
+      };
+      if (order.length < 2){ fini(); return; }
+
+      if (reduced){
+        let i = 0;
+        place(order[0].x, order[0].y);
+        const tick = () => {
+          if (gen !== animGen) return;
+          if (i >= sgs.length){ fini(); return; }
+          sgs[i].setAttribute("opacity", lit);
+          place(order[i+1].x, order[i+1].y);
+          i++;
+          setTimeout(tick, per);
+        };
+        setTimeout(tick, per);
+        return;
+      }
+
+      const total = per * (order.length - 1);
+      const t0 = performance.now();
+      (function step(now){
+        if (gen !== animGen) return;
+        /* Chrome et Firefox passent l'heure de DÉBUT de trame, qui peut
+           être antérieure à t0 si la trame avait déjà commencé. On borne
+           donc l'avancement, sans quoi l'indice devient négatif. */
+        const brut = total > 0 ? (now - t0) / total : 1;
+        const t = Math.max(0, Math.min(1, isFinite(brut) ? brut : 1));
+        const f = t * (order.length - 1);
+        const i = Math.max(0, Math.min(order.length - 2, Math.floor(f)));
+        const k = Math.max(0, Math.min(1, f - i));
+        place(order[i].x + (order[i+1].x - order[i].x) * k,
+              order[i].y + (order[i+1].y - order[i].y) * k);
+        for (let j = 0; j <= i; j++) sgs[j].setAttribute("opacity", lit);
+        if (t < 1) requestAnimationFrame(step);
+        else { sgs.forEach(sg => sg.setAttribute("opacity", lit)); fini(); }
+      })(performance.now());
+    });
+  }
+
+  const finish = () => {
+    if (gen !== animGen) return;
+    voies.forEach(v => v.pk.setAttribute("opacity", 0));
+    done && done();
+  };
+  leg(true, () => {
+    if (gen !== animGen) return;
+    if (opts.roundTrip) leg(false, finish); else finish();
+  });
+}
+
+function markFail(devId){
+  const d = dev(devId); if (!d) return;
+  const fx = document.getElementById("fx"); if (!fx) return;
+  const g = el("g", { transform: "translate(" + d.x + "," + (d.y - 46) + ")" }, fx);
+  el("circle", { r:17, fill:"var(--fail)", opacity:.18 }, g);
+  el("circle", { r:12, fill:"var(--fail)", stroke:"#fff", "stroke-width":2 }, g);
+  const t = el("text", { x:0, y:5, "text-anchor":"middle", fill:"#fff",
+    "font-family":"var(--sans)", "font-size":15, "font-weight":700 }, g);
+  t.textContent = "!";
+}
+
+/* =====================================================================
+   NAVIGATEUR
+   ===================================================================== */
+const modal = document.getElementById("modal");
+function openModal(title, html){
+  document.getElementById("modal-title").textContent = title;
+  document.getElementById("modal-body").innerHTML = html;
+  modal.showModal();
+}
+document.getElementById("modal-close").onclick = () => modal.close();
+/* On vide la fenêtre à sa fermeture : sinon ses champs restent dans la
+   page et de vieux identifiants continuent de répondre. */
+modal.addEventListener("close", () => {
+  document.getElementById("modal-body").textContent = "";
+});
+
+/* Boîte de confirmation maison : confirm() est bloqué dès que la page
+   s'exécute dans un cadre restreint, et le bouton reste alors sans effet. */
+function ask(question, libelle, onYes){
+  openModal("Confirmer",
+    '<p style="margin-top:0">' + esc(question) + '</p>'
+    + '<div class="row"><button id="ask-no">Annuler</button>'
+    + '<button class="go" id="ask-yes">' + esc(libelle) + '</button></div>');
+  document.getElementById("ask-no").onclick = () => modal.close();
+  document.getElementById("ask-yes").onclick = () => { modal.close(); onYes(); };
+}
+
+/* Boîte de dialogue : impossible de continuer sans l'avoir vue. */
+/* La portion de l'adresse que l'élève doit changer : les octets laissés
+   libres par le masque. Avec 255.255.255.0 c'est le dernier nombre, avec
+   255.255.0.0 les deux derniers. On la présélectionne pour qu'il n'ait
+   qu'à taper par-dessus. */
+function partieHote(ip, mask){
+  const om = String(mask).split("."), oi = String(ip).split(".");
+  if (om.length !== 4 || oi.length !== 4) return null;
+  let premier = 4;
+  for (let k = 3; k >= 0; k--){
+    if (om[k] === "255") break;
+    premier = k;
+  }
+  if (premier >= 4) return null;
+  let debut = 0;
+  for (let k = 0; k < premier; k++) debut += oi[k].length + 1;
+  return { debut, fin: String(ip).length };
+}
+
+function alerteAdresse(d, i){
+  const f = d.ifaces[i];
+  const rle = roleAdresse(f.ip, f.mask);
+  if (!rle) return;
+  const plage = plageUtilisable(f.ip, f.mask);
+  const bornes = plage ? plage.split(" à ") : null;
+  const quoi = rle === "reseau"
+    ? "Elle désigne le réseau lui-même. C'est le nom du réseau, pas celui "
+      + "d'une machine."
+    : "Elle sert à s'adresser d'un coup à toutes les machines du réseau. "
+      + "Aucune machine ne peut la porter en propre.";
+  openModal("Cette adresse est impossible",
+    '<p style="margin-top:0"><strong>' + esc(f.ip) + '</strong> ne peut pas être '
+    + 'attribuée à ' + esc(d.name) + '.</p>'
+    + '<p>' + quoi + '</p>'
+    + (bornes
+        ? '<p class="muted">Avec le masque ' + esc(f.mask) + ', les adresses '
+          + 'utilisables vont de <strong>' + esc(bornes[0]) + '</strong> à <strong>'
+          + esc(bornes[1]) + '</strong>.</p>'
+        : '')
+    + '<button class="go" id="adr-ok" style="width:100%">Corriger</button>');
+  document.getElementById("adr-ok").onclick = () => {
+    modal.close();
+    const champ = cfg.querySelector('[data-if="' + i + '"][data-k="ip"]');
+    if (!champ) return;
+    champ.focus();
+    const zone = partieHote(champ.value, f.mask);
+    if (zone) champ.setSelectionRange(zone.debut, zone.fin);
+    else champ.select();
+  };
+}
+
+function browse(d){
+  openModal("Navigateur — " + d.name,
+    '<div class="field"><label>Adresse</label>'
+    + '<input id="url" value="http://" autocomplete="off"></div>'
+    + '<button class="go" id="go" style="width:100%">Afficher</button>'
+    + '<div id="out" style="margin-top:13px"></div>');
+  const out = document.getElementById("out");
+
+  /* Page d'erreur, à la manière d'un navigateur : ce qui a échoué,
+     pas pourquoi. La cause n'apparaît qu'avec l'aide au diagnostic. */
+  const oops = (titre, detail, cause) =>
+    '<div class="page" style="background:#F7F9FA">'
+    + '<h2 style="color:var(--ink-soft)">' + titre + '</h2>'
+    + '<p>' + detail + '</p>'
+    + (diag && cause ? '<p style="margin-top:10px;color:var(--fail)"><em>Diagnostic : '
+        + esc(cause) + '</em></p>' : '')
+    + '</div>';
+
+  document.getElementById("go").onclick = () => {
+    const raw = document.getElementById("url").value.trim()
+      .replace(/^https?:\/\//, "").replace(/\/$/, "");
+    if (!raw) return;
+
+    const r = resolve(raw, d.id);
+    if (r.error){
+      out.innerHTML = oops("Impossible de trouver l'adresse du site",
+        "Le nom « " + esc(raw) + " » n'a pas pu être traduit en adresse IP.", r.error);
+      return;
+    }
+    const res = deliver(d.id, r.ip);
+    if (res.diffusion){
+      out.innerHTML = oops("Adresse invalide",
+        esc(r.ip) + " est une adresse de diffusion : elle désigne tout un réseau, "
+        + "pas un serveur.", null);
+      return;
+    }
+    if (!res.ok){
+      out.innerHTML = oops("Ce site est inaccessible",
+        "Le serveur " + esc(r.ip) + " ne répond pas.", res.why);
+      return;
+    }
+    const srv = dev(res.target);
+    if (!srv.web){
+      out.innerHTML = oops("La connexion a été refusée",
+        "La machine " + esc(r.ip) + " répond, mais n'a pas de site à fournir.",
+        srv.name + " n'assure pas le service web.");
+      return;
+    }
+    const page = pageOf(srv);
+    out.innerHTML = '<div class="tabbar">' + esc(pageTitle(page)) + '</div>'
+      + '<div class="browser-bar">http://' + esc(raw) + '</div>'
+      + '<iframe id="view" sandbox style="width:100%;height:230px;border:1px solid var(--rule);'
+      + 'border-radius:6px;background:#fff"></iframe>';
+    document.getElementById("view").srcdoc = page;
+  };
+}
+
+/* =====================================================================
+   ÉDITEUR DE PAGE — le lien avec le thème « Le Web »
+   Le rendu se fait dans un cadre isolé et sans scripts : le HTML et le CSS
+   des élèves fonctionnent, mais rien ne peut perturber l'atelier.
+   ===================================================================== */
+function editPage(d){
+  openModal("index.html — " + d.name,
+    '<p class="muted" style="margin-top:0">Modifiez le code, l\'aperçu suit.</p>'
+    + '<textarea id="src-html" spellcheck="false" style="height:210px"></textarea>'
+    + '<div class="row" style="margin:9px 0">'
+    + '<button id="reset-html">Rétablir la page de départ</button></div>'
+    + '<p class="eyebrow">Aperçu</p>'
+    + '<iframe id="prev" sandbox style="width:100%;height:190px;border:1px solid var(--rule);'
+    + 'border-radius:6px;background:#fff"></iframe>');
+
+  const ta = document.getElementById("src-html");
+  const pv = document.getElementById("prev");
+  ta.value = pageOf(d);
+
+  let timer = null;
+  const draw = () => { pv.srcdoc = ta.value; };
+  ta.oninput = () => {
+    d.html = ta.value;
+    clearTimeout(timer);
+    timer = setTimeout(draw, 300);
+  };
+  document.getElementById("reset-html").onclick = () => {
+    d.html = PAGE_DEFAUT; ta.value = PAGE_DEFAUT; draw();
+  };
+  draw();
+}
+
+/* =====================================================================
+   ENREGISTREMENT DU TRAVAIL
+   Trois voies : un fichier téléchargé (à conserver ou à rendre), une
+   reprise automatique en cas de fermeture accidentelle, et du texte brut
+   en dernier recours. Tout est protégé : si le navigateur refuse l'une
+   de ces possibilités, les autres continuent de fonctionner.
+   ===================================================================== */
+const CLE_AUTO = "atelier-reseau-auto";
+
+function reseauJSON(){
+  return JSON.stringify({ devices: S.devices, links: S.links, seq: S.seq });
+}
+
+let autoTimer = null;
+function autoSave(){
+  clearTimeout(autoTimer);
+  autoTimer = setTimeout(() => {
+    try {
+      if (S.devices.length) localStorage.setItem(CLE_AUTO, reseauJSON());
+    } catch(_){ /* stockage indisponible : tant pis, ce n'est qu'un filet */ }
+  }, 900);
+}
+function autoDispo(){
+  try { const v = localStorage.getItem(CLE_AUTO); return v && v.length > 30 ? v : null; }
+  catch(_){ return null; }
+}
+
+function nomFichier(){
+  const brut = (document.getElementById("who") || {}).value || "";
+  const propre = brut.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^A-Za-z0-9 _-]/g, "").trim().replace(/\s+/g, "-");
+  return "reseau-" + (propre || "eleve") + ".json";
+}
+
+/* Ce que le navigateur courant sait faire. Une visionneuse de fichiers
+   HTML n'autorise ni téléchargement ni stockage : autant le dire. */
+function peutStocker(){
+  try { localStorage.setItem("__t", "1"); localStorage.removeItem("__t"); return true; }
+  catch(_){ return false; }
+}
+function peutTelecharger(){
+  try { return "download" in document.createElement("a")
+      && typeof Blob === "function" && typeof URL.createObjectURL === "function"; }
+  catch(_){ return false; }
+}
+
+function dire(html){ document.getElementById("save-msg").innerHTML = html; }
+const vert = t => '<span style="color:var(--ok)">' + t + '</span>';
+const rouge = t => '<span style="color:var(--fail)">' + t + '</span>';
+
+/* Enregistrer : on essaie la feuille de partage (la meilleure voie sur
+   iPad), puis le téléchargement, et on renvoie vers la copie si rien ne
+   passe. On n'annonce jamais un succès qu'on n'a pas constaté. */
+async function enregistrer(){
+  const nom = nomFichier();
+  const texte = reseauJSON();
+
+  try {
+    if (navigator.canShare && typeof File === "function"){
+      const f = new File([texte], nom, { type:"application/json" });
+      if (navigator.canShare({ files:[f] })){
+        await navigator.share({ files:[f], title:nom });
+        dire(vert("Enregistré via le menu de partage."));
+        return;
+      }
+    }
+  } catch(err){
+    if (err && err.name === "AbortError"){ dire("Enregistrement annulé."); return; }
+  }
+
+  if (peutTelecharger()){
+    try {
+      const url = URL.createObjectURL(new Blob([texte], { type:"application/json" }));
+      const a = document.createElement("a");
+      a.href = url; a.download = nom;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      dire("Fichier <strong>" + esc(nom) + "</strong> envoyé au navigateur. "
+         + "S'il n'apparaît pas dans vos fichiers, utilisez "
+         + "« Copier le code » ci-dessous.");
+      return;
+    } catch(_){}
+  }
+  dire(rouge("Ce navigateur n'autorise pas l'enregistrement de fichiers.")
+     + " Utilisez « Copier le code » et collez-le dans une note.");
+}
+
+/* Copie du code : presse-papiers moderne, sinon sélection du texte. */
+async function copierCode(){
+  const zone = document.getElementById("io");
+  zone.value = reseauJSON();
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(zone.value);
+      dire(vert("Code copié. Collez-le dans une note pour le conserver."));
+      return;
+    }
+  } catch(_){}
+  try {
+    zone.focus(); zone.setSelectionRange(0, zone.value.length);
+    if (document.execCommand && document.execCommand("copy")){
+      dire(vert("Code copié. Collez-le dans une note pour le conserver."));
+      return;
+    }
+  } catch(_){}
+  zone.focus(); zone.setSelectionRange(0, zone.value.length);
+  dire("Le code est sélectionné en bas : copiez-le à la main.");
+}
+
+function ouvrirFichier(file){
+  const fr = new FileReader();
+  fr.onload = () => {
+    try { snapshot(); load(fr.result); modal.close(); flash("Travail rechargé."); }
+    catch(_){ dire(rouge("Ce fichier n'est pas un réseau valide.")); }
+  };
+  fr.onerror = () => dire(rouge("Lecture impossible."));
+  fr.readAsText(file);
+}
+
+function panneauTravail(){
+  const auto = autoDispo();
+  const stock = peutStocker(), tele = peutTelecharger();
+  openModal("Mon travail",
+    '<div class="field"><label for="who">Votre nom (pour retrouver le fichier)</label>'
+    + '<input class="named" id="who" placeholder="Prénom Nom" autocomplete="off"></div>'
+    + '<div class="row" style="margin-bottom:8px">'
+    + '<button class="go" id="do-save">Enregistrer</button>'
+    + '<button id="do-open">Ouvrir un fichier</button></div>'
+    + '<button id="do-copy" style="width:100%;margin-bottom:8px">Copier le code de sauvegarde</button>'
+    + '<input type="file" id="file-in" accept=".json,application/json" style="display:none">'
+    + (auto ? '<button id="do-auto" style="width:100%;margin-bottom:8px">'
+              + 'Reprendre le dernier travail automatique</button>' : '')
+    + '<p id="save-msg" class="muted" style="min-height:1.2em;margin:0 0 10px"></p>'
+    + '<p class="muted" style="font-size:12px;border-top:1px solid var(--rule);padding-top:8px">'
+    + 'Ce navigateur&nbsp;: enregistrement de fichiers '
+    + (tele ? vert("possible") : rouge("bloqué"))
+    + ' &middot; reprise automatique '
+    + (stock ? vert("active") : rouge("indisponible")) + '.'
+    + (tele && stock ? '' : '<br>Passez par « Copier le code », ou ouvrez '
+      + 'l\'application depuis une adresse web plutôt que depuis un fichier local.')
+    + '</p>'
+    + '<p class="eyebrow">Code de sauvegarde</p>'
+    + '<textarea id="io">' + esc(reseauJSON()) + '</textarea>'
+    + '<button id="io-load" style="width:100%;margin-top:9px">Charger le code collé</button>');
+
+  document.getElementById("do-save").onclick = enregistrer;
+  document.getElementById("do-copy").onclick = copierCode;
+  const fin = document.getElementById("file-in");
+  document.getElementById("do-open").onclick = () => fin.click();
+  fin.onchange = () => { if (fin.files && fin.files[0]) ouvrirFichier(fin.files[0]); };
+  const da = document.getElementById("do-auto");
+  if (da) da.onclick = () => {
+    try { snapshot(); load(auto); modal.close(); flash("Travail précédent restauré."); }
+    catch(_){ dire(rouge("Reprise impossible.")); }
+  };
+  document.getElementById("io-load").onclick = () => {
+    try { snapshot(); load(document.getElementById("io").value); modal.close();
+          flash("Travail rechargé."); }
+    catch(_){ dire(rouge("Ce code n'est pas un réseau valide.")); }
+  };
+}
+
+/* =====================================================================
+   EXEMPLES — topologies de départ
+   ===================================================================== */
+function load(json){
+  const o = typeof json === "string" ? JSON.parse(json) : json;
+  S.devices = o.devices || []; S.links = o.links || [];
+  S.seq = (o.seq || 100); S.sel = null;
+  setMode("select"); render(); showConfig(); clearLog();
+}
+
+/* Les exemples sont réservés au professeur : ils sont donc livrés
+   entièrement configurés, prêts à projeter. La case « à configurer » du
+   panneau les redonne nus, pour préparer un point de départ à distribuer
+   aux élèves via « Mon travail ». */
+let exemplesComplets = true;
+
+function videAdresses(reseau){
+  reseau.devices.forEach(d => {
+    d.ifaces.forEach(f => { f.ip = ""; f.mask = ""; f.name = ""; });
+    d.gw = ""; d.dns = "";
+    d.web = false; d.dnsSrv = false;
+    if (d.records && d.records.length) d.records = [{ name:"", ip:"" }];
+    d.html = null;
+  });
+  return reseau;
+}
+
+function preset(which){
+  if (S.devices.length) snapshot();
+  const MASQUE = "255.255.255.0";
+  const mk = (id,type,name,x,y,extra) => Object.assign(
+    { id, type, name, x, y, ifaces: Array.from({length:SPEC[type].ifaces},()=>({ip:"",mask:"",name:""})),
+      gw:"", dns:"", web:false, dnsSrv:false, records:[], html:null }, extra || {});
+  const adr = (ip, nom) => ({ ip, mask: MASQUE, name: nom || "" });
+  const poser = (reseau, note) => {
+    load(exemplesComplets ? reseau : videAdresses(reseau));
+    flash(note + (exemplesComplets
+      ? " Réseau complet, prêt à l'emploi."
+      : " Topologie seule : les adresses restent à saisir."));
+  };
+
+  if (which === "a1"){
+    poser({ seq:200, devices:[
+      mk("p1","pc","M1",190,110,{ifaces:[adr("192.168.1.1")]}),
+      mk("p2","pc","M2",370,110,{ifaces:[adr("192.168.1.2")]}),
+      mk("p3","pc","M3",540,110,{ifaces:[adr("192.168.1.3")]}),
+      mk("p4","pc","M4",710,110,{ifaces:[adr("192.168.1.4")]}),
+      mk("s1","switch","SW1",450,300)
+    ], links:[
+      {id:"l1",a:{dev:"p1",if:0},b:{dev:"s1",if:null}},
+      {id:"l2",a:{dev:"p2",if:0},b:{dev:"s1",if:null}},
+      {id:"l3",a:{dev:"p3",if:0},b:{dev:"s1",if:null}},
+      {id:"l4",a:{dev:"p4",if:0},b:{dev:"s1",if:null}}
+    ]}, "Activité 1 : un réseau local de quatre machines.");
+  }
+
+  if (which === "a2"){
+    poser({ seq:200, devices:[
+      mk("p1","pc","M1",90,90,{ifaces:[adr("192.168.1.1")],gw:"192.168.1.254"}),
+      mk("p2","pc","M2",90,220,{ifaces:[adr("192.168.1.2")],gw:"192.168.1.254"}),
+      mk("p3","pc","M3",90,350,{ifaces:[adr("192.168.1.3")],gw:"192.168.1.254"}),
+      mk("s1","switch","SW1",250,220),
+      mk("r1","router","R1",450,220,
+        {ifaces:[adr("192.168.1.254","côté SW1"), adr("192.168.2.254","côté SW2")]}),
+      mk("s2","switch","SW2",650,220),
+      mk("p4","pc","M4",820,90,{ifaces:[adr("192.168.2.4")],gw:"192.168.2.254"}),
+      mk("p5","pc","M5",820,220,{ifaces:[adr("192.168.2.5")],gw:"192.168.2.254"}),
+      mk("p6","pc","M6",820,350,{ifaces:[adr("192.168.2.6")],gw:"192.168.2.254"})
+    ], links:[
+      {id:"l1",a:{dev:"p1",if:0},b:{dev:"s1",if:null}},
+      {id:"l2",a:{dev:"p2",if:0},b:{dev:"s1",if:null}},
+      {id:"l3",a:{dev:"p3",if:0},b:{dev:"s1",if:null}},
+      {id:"l4",a:{dev:"s1",if:null},b:{dev:"r1",if:0}},
+      {id:"l5",a:{dev:"r1",if:1},b:{dev:"s2",if:null}},
+      {id:"l6",a:{dev:"s2",if:null},b:{dev:"p4",if:0}},
+      {id:"l7",a:{dev:"s2",if:null},b:{dev:"p5",if:0}},
+      {id:"l8",a:{dev:"s2",if:null},b:{dev:"p6",if:0}}
+    ]}, "Activité 2 : deux réseaux reliés par un routeur.");
+  }
+
+  if (which === "a3"){
+    const R = (id,n,x,y,ifs) => mk(id,"router",n,x,y,{ ifaces: ifs });
+    poser({ seq:300, devices:[
+      R("ra","RA",300,150,[adr("192.168.1.254","côté LAN A"),adr("10.0.1.1","vers RB"),adr("10.0.4.1","vers RD")]),
+      R("rb","RB",620,150,[adr("192.168.2.254","côté LAN B"),adr("10.0.1.2","vers RA"),adr("10.0.2.1","vers RC")]),
+      R("rc","RC",620,380,[adr("192.168.3.254","côté LAN C"),adr("10.0.2.2","vers RB"),adr("10.0.3.1","vers RD")]),
+      R("rd","RD",300,380,[adr("192.168.4.254","côté LAN D"),adr("10.0.3.2","vers RC"),adr("10.0.4.2","vers RA")]),
+      mk("sa","switch","SW-A",150,150), mk("sb","switch","SW-B",770,150),
+      mk("sc","switch","SW-C",770,380), mk("sd","switch","SW-D",150,380),
+      mk("m1","pc","M1",60,80,{ifaces:[adr("192.168.1.1")],gw:"192.168.1.254"}),
+      mk("m2","pc","M2",60,220,{ifaces:[adr("192.168.1.2")],gw:"192.168.1.254"}),
+      mk("m3","pc","M3",842,80,{ifaces:[adr("192.168.2.1")],gw:"192.168.2.254"}),
+      mk("m4","pc","M4",842,220,{ifaces:[adr("192.168.2.2")],gw:"192.168.2.254"}),
+      mk("m5","pc","M5",842,310,{ifaces:[adr("192.168.3.1")],gw:"192.168.3.254"}),
+      mk("m6","pc","M6",842,450,{ifaces:[adr("192.168.3.2")],gw:"192.168.3.254"}),
+      mk("m7","pc","M7",60,310,{ifaces:[adr("192.168.4.1")],gw:"192.168.4.254"}),
+      mk("m8","pc","M8",60,450,{ifaces:[adr("192.168.4.2")],gw:"192.168.4.254"})
+    ], links:[
+      {id:"k1",a:{dev:"m1",if:0},b:{dev:"sa",if:null}},
+      {id:"k2",a:{dev:"m2",if:0},b:{dev:"sa",if:null}},
+      {id:"k3",a:{dev:"sa",if:null},b:{dev:"ra",if:0}},
+      {id:"k4",a:{dev:"m3",if:0},b:{dev:"sb",if:null}},
+      {id:"k5",a:{dev:"m4",if:0},b:{dev:"sb",if:null}},
+      {id:"k6",a:{dev:"sb",if:null},b:{dev:"rb",if:0}},
+      {id:"k7",a:{dev:"m5",if:0},b:{dev:"sc",if:null}},
+      {id:"k8",a:{dev:"m6",if:0},b:{dev:"sc",if:null}},
+      {id:"k9",a:{dev:"sc",if:null},b:{dev:"rc",if:0}},
+      {id:"k10",a:{dev:"m7",if:0},b:{dev:"sd",if:null}},
+      {id:"k11",a:{dev:"m8",if:0},b:{dev:"sd",if:null}},
+      {id:"k12",a:{dev:"sd",if:null},b:{dev:"rd",if:0}},
+      {id:"k13",a:{dev:"ra",if:1},b:{dev:"rb",if:1}},
+      {id:"k14",a:{dev:"rb",if:2},b:{dev:"rc",if:1}},
+      {id:"k15",a:{dev:"rc",if:2},b:{dev:"rd",if:1}},
+      {id:"k16",a:{dev:"rd",if:2},b:{dev:"ra",if:2}}
+    ]}, "Activité 3 : quatre réseaux en anneau.");
+  }
+
+  if (which === "a4"){
+    poser({ seq:200, devices:[
+      mk("p1","pc","PC1",90,110,{ifaces:[adr("192.168.1.1")],gw:"192.168.1.254",dns:"192.168.2.20"}),
+      mk("p2","pc","PC2",90,240,{ifaces:[adr("192.168.1.2")],gw:"192.168.1.254",dns:"192.168.2.20"}),
+      mk("p3","pc","PC3",90,370,{ifaces:[adr("192.168.1.3")],gw:"192.168.1.254",dns:"192.168.2.20"}),
+      mk("s1","switch","SW1",250,240),
+      mk("r1","router","R1",450,240,
+        {ifaces:[adr("192.168.1.254","côté SW1"), adr("192.168.2.254","côté SW2")]}),
+      mk("s2","switch","SW2",650,240),
+      mk("p4","pc","PC4",820,90,{ifaces:[adr("192.168.2.4")],gw:"192.168.2.254",dns:"192.168.2.20"}),
+      mk("w1","server","WEB",820,230,
+        {ifaces:[adr("192.168.2.10")],gw:"192.168.2.254",dns:"192.168.2.20",web:true}),
+      mk("d1","server","DNS",820,380,
+        {ifaces:[adr("192.168.2.20")],gw:"192.168.2.254",dnsSrv:true,
+         records:[{name:"www.snt.fr",ip:"192.168.2.10"}]})
+    ], links:[
+      {id:"l1",a:{dev:"p1",if:0},b:{dev:"s1",if:null}},
+      {id:"l2",a:{dev:"p2",if:0},b:{dev:"s1",if:null}},
+      {id:"l3",a:{dev:"p3",if:0},b:{dev:"s1",if:null}},
+      {id:"l4",a:{dev:"s1",if:null},b:{dev:"r1",if:0}},
+      {id:"l5",a:{dev:"r1",if:1},b:{dev:"s2",if:null}},
+      {id:"l6",a:{dev:"s2",if:null},b:{dev:"p4",if:0}},
+      {id:"l7",a:{dev:"s2",if:null},b:{dev:"w1",if:0}},
+      {id:"l8",a:{dev:"s2",if:null},b:{dev:"d1",if:0}}
+    ]}, "Activité 4 : serveur web et serveur DNS.");
+  }
+}
+
+/* =====================================================================
+   BANDEAU
+   ===================================================================== */
+document.querySelectorAll("[data-add]").forEach(b => {
+  b.onclick = () => { snapshot(); setMode("select"); addDevice(b.dataset.add); };
+});
+document.getElementById("btn-erase").onclick = () => {
+  setMode(S.mode === "erase" ? "select" : "erase");
+  if (S.mode === "erase") flash("Touchez les éléments à supprimer. « Annuler » revient en arrière.");
+};
+document.getElementById("btn-undo").onclick = undo;
+document.getElementById("btn-link").onclick = () => {
+  setMode(S.mode === "link" ? "select" : "link");
+  if (S.mode === "link") flash("Touchez le premier équipement à relier.");
+};
+document.getElementById("btn-cut").onclick = () => {
+  setMode(S.mode === "cut" ? "select" : "cut");
+  if (S.mode === "cut") flash("Touchez le câble à couper.");
+};
+function clearAll(){
+  snapshot();
+  S.devices = []; S.links = []; S.sel = null; S.seq = 1;
+  setMode("select"); render(); showConfig(); clearLog();
+  flash("Atelier vidé. « Annuler » rétablit le réseau précédent.");
+}
+document.getElementById("btn-clear").onclick = () => {
+  if (!S.devices.length && !S.links.length){ clearAll(); return; }
+  ask("Effacer tout le réseau ? « Annuler » permettra de le rétablir.",
+      "Tout effacer", clearAll);
+};
+document.getElementById("btn-load").onclick = () => {
+  openModal("Charger un exemple",
+    '<p class="muted" style="margin-top:0">Ces réseaux sont livrés entièrement '
+    + 'configurés, prêts à projeter. Décochez la case pour n\'obtenir que la '
+    + 'topologie, et préparer ainsi un point de départ à distribuer aux élèves '
+    + 'avec « Mon travail ».</p>'
+    + '<div class="chk"><input type="checkbox" id="ex-full"'
+    + (exemplesComplets ? " checked" : "") + '>'
+    + '<label for="ex-full">Adresses déjà saisies</label></div>'
+    + '<button data-p="a1" style="width:100%;margin-bottom:8px">Activité 1 — réseau simple</button>'
+    + '<button data-p="a2" style="width:100%;margin-bottom:8px">Activité 2 — deux réseaux et un routeur</button>'
+    + '<button data-p="a3" style="width:100%;margin-bottom:8px">Activité 3 — réseau de réseaux (déjà adressé)</button>'
+    + '<button data-p="a4" style="width:100%">Activité 4 — serveur web et DNS</button>');
+  document.getElementById("ex-full").onchange = e => { exemplesComplets = e.target.checked; };
+  document.querySelectorAll("[data-p]").forEach(b => {
+    b.onclick = () => { preset(b.dataset.p); modal.close(); };
+  });
+};
+document.getElementById("btn-save").onclick = panneauTravail;
+document.getElementById("btn-key").onclick = panneauProf;
+document.getElementById("btn-help").onclick = () => {
+  openModal("Aide",
+    '<p style="margin-top:0"><strong>Ajouter</strong> — touchez un bouton de la palette. '
+    + 'L\'équipement apparaît sur le plan.</p>'
+    + '<p><strong>Relier</strong> — touchez « Relier », puis les deux équipements à relier.</p>'
+    + '<p><strong>Supprimer</strong> — touchez « Supprimer », puis les éléments à retirer, '
+    + 'les uns après les autres. Retouchez « Supprimer » pour quitter ce mode. '
+    + '« Couper un câble » fait la même chose mais ne touche qu\'aux câbles : '
+    + 'c\'est l\'outil sûr pour simuler une panne.</p>'
+    + '<p><strong>Annuler</strong> — revient sur la dernière modification.</p>'
+    + '<p><strong>Adresses particulières</strong> — dans chaque réseau, la première '
+    + 'adresse nomme le réseau lui-même et la dernière sert à s\'adresser à toutes '
+    + 'les machines à la fois. Un <em>ping</em> vers cette dernière fait répondre '
+    + 'tout le réseau local — mais jamais au-delà d\'un routeur.</p>'
+    + '<p><strong>La clé</strong>, tout à droite du bandeau, donne accès aux outils '
+    + 'réservés au professeur.</p>'
+    + '<p><strong>Mon travail</strong> — enregistre votre réseau dans un fichier, '
+    + 'que vous pourrez rouvrir à la séance suivante ou rendre à votre professeur. '
+    + 'En cas de fermeture accidentelle, le bouton propose aussi de reprendre le '
+    + 'dernier état automatique.</p>'
+    + '<p><strong>Interfaces d\'un routeur</strong> — un petit numéro est posé sur '
+    + 'le schéma, au départ de chaque câble : c\'est l\'interface 1, l\'interface 2… '
+    + 'Touchez le routeur pour les mettre en évidence. Chaque interface peut aussi '
+    + 'recevoir un nom, qui s\'affiche alors sur le schéma et dans le '
+    + '<em>traceroute</em>. On en ajoute et on en retire depuis le panneau ; '
+    + 'retirer une interface supprime le câble qui y était branché.</p>'
+    + '<p><strong>Déplacer</strong> — faites glisser un équipement. Glissez le '
+    + 'fond du plan pour déplacer la vue.</p>'
+    + '<p><strong>Zoomer</strong> — pincez à deux doigts, ou utilisez les boutons '
+    + 'en bas à droite. « Ajuster » revient à la vue complète.</p>'
+    + '<p><strong>Configurer</strong> — touchez un équipement : le panneau '
+    + '<em>Configuration</em> s\'ouvre tout seul. Les boutons <em>Configuration</em> '
+    + 'et <em>Console</em> du bandeau l\'ouvrent et le referment à volonté, pour '
+    + 'laisser toute la place au plan.</p>'
+    + '<p><strong>Tester</strong> — choisissez une machine de départ, saisissez une adresse, '
+    + 'puis <em>ping</em> ou <em>traceroute</em>. Quand un paquet n\'arrive pas, un point rouge '
+    + 'marque l\'endroit exact où il s\'est arrêté.</p>');
+};
+document.getElementById("btn-diag").onclick = e => {
+  diag = !diag;
+  e.currentTarget.classList.toggle("on", diag);
+  flash(diag
+    ? "Aide au diagnostic activée : la cause de chaque échec sera indiquée."
+    : "Aide au diagnostic coupée : les paquets se perdent sans explication.");
+};
+document.getElementById("btn-ping").onclick = runPing;
+document.getElementById("btn-trace").onclick = runTrace;
+document.getElementById("dst").addEventListener("keydown", e => { if (e.key === "Enter") runPing(); });
+
+/* Modèle exposé : permet de piloter l'atelier depuis la console du
+   navigateur (utile pour préparer une topologie ou vérifier un cas). */
+window.atelier = { S, dev, deliver, resolve, load, preset, addDevice, connect, SPEC,
+  view, zoomAt, resetView, panBy, empreinte,
+  get prof(){ return prof; } };
+
+majProf();
+
+render();
+</script>
+</body>
+</html>
