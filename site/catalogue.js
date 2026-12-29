@@ -43,7 +43,7 @@ const CATALOGUE = [
     ]},
     { titre: "Statistiques", ressources: [
       { titre: "Cours", description: "Moyenne, médiane, étendue, classes et histogrammes.", lien: "3e/statistiques/Sequence_06_Statistiques.pdf", ipad: "3e/statistiques/Sequence_06_Statistiques_iPad.pdf" },
-      { titre: "Fiche d'exercices", description: "Neuf exercices, dont des exercices de brevet.", lien: "3e/statistiques/Fiche_ex_statistiques.pdf" },
+      { titre: "Fiche d'exercices", description: "Neuf exercices, dont des exercices de brevet.", lien: "3e/statistiques/Fiche_ex_statistiques.pdf", corrige: "3e/statistiques/Fiche_ex_statistiques_corrige.pdf" },
     ]},
     { titre: "Scratch", ressources: [
       { titre: "Cours", lien: "3e/scratch/Scratch.pdf" },
@@ -135,7 +135,7 @@ const CATALOGUE = [
     ]},
     { titre: "Loi binomiale", ressources: [
       { titre: "Cours", lien: "terminaleSpe/loi-binomiale/Loi_binomiale.pdf", ipad: "terminaleSpe/loi-binomiale/Loi_binomiale_iPad.pdf" },
-      { titre: "Fiche d'exercices", lien: "terminaleSpe/loi-binomiale/Exercices_loi_binomiale.pdf" },
+      { titre: "Fiche d'exercices", lien: "terminaleSpe/loi-binomiale/Exercices_loi_binomiale.pdf", corrige: "terminaleSpe/loi-binomiale/Exercices_loi_binomiale_corrige.pdf" },
       { titre: "La planche à débloquer", description: "Construire la planche de Galton étape par étape, en répondant aux questions.", lien: "terminaleSpe/loi-binomiale/" },
     ]},
     { titre: "Devoirs maison", ressources: [
