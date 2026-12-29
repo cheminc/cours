@@ -138,6 +138,10 @@ const CATALOGUE = [
       { titre: "Fiche d'exercices", lien: "terminaleSpe/loi-binomiale/Exercices_loi_binomiale.pdf", corrige: "terminaleSpe/loi-binomiale/Exercices_loi_binomiale_corrige.pdf" },
       { titre: "La planche à débloquer", description: "Construire la planche de Galton étape par étape, en répondant aux questions.", lien: "terminaleSpe/loi-binomiale/" },
     ]},
+    { titre: "Combinatoire et dénombrement", ressources: [
+      { titre: "Cours", lien: "terminaleSpe/combinatoire/Combinatoire.pdf", ipad: "terminaleSpe/combinatoire/Combinatoire_iPad.pdf" },
+      { titre: "Fiche d'exercices", lien: "terminaleSpe/combinatoire/Exercices_combinatoire.pdf" },
+    ]},
     { titre: "Devoirs maison", ressources: [
       { titre: "DM 1", lien: "terminaleSpe/dm/DM1.pdf", corrige: "terminaleSpe/dm/DM1_corrige.pdf" },
       { titre: "DM 2", lien: "terminaleSpe/dm/DM2.pdf", corrige: "terminaleSpe/dm/DM2_corrige.pdf" },
