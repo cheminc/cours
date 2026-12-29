@@ -24,14 +24,14 @@ const CATALOGUE = [
     { titre: "Théorème de Pythagore", ressources: [
       { titre: "Cours", description: "Le théorème et sa réciproque.", lien: "3e/pythagore/Pythagore_et_reciproque_de_Pythagore.pdf", ipad: "3e/pythagore/Pythagore_et_reciproque_de_Pythagore_iPad.pdf" },
       { titre: "Fiche d'exercices", lien: "3e/pythagore/Fiche_ex_pythagore.pdf", corrige: "3e/pythagore/Fiche_ex_pythagore_corrige.pdf" },
-      { titre: "Plan de travail, sens direct", lien: "3e/pythagore/Plan_de_travail_sens_direct.pdf", ipad: "3e/pythagore/Plan_de_travail_sens_direct_iPad.pdf" },
-      { titre: "Plan de travail, réciproque", lien: "3e/pythagore/Plan_de_travail_reciproque.pdf", ipad: "3e/pythagore/Plan_de_travail_reciproque_iPad.pdf" },
+      { titre: "Plan de travail, sens direct", lien: "3e/pythagore/Plan_de_travail_sens_direct.pdf", ipad: "3e/pythagore/Plan_de_travail_sens_direct_iPad.pdf", corrige: "3e/pythagore/Plan_de_travail_sens_direct_corrige.pdf" },
+      { titre: "Plan de travail, réciproque", lien: "3e/pythagore/Plan_de_travail_reciproque.pdf", ipad: "3e/pythagore/Plan_de_travail_reciproque_iPad.pdf", corrige: "3e/pythagore/Plan_de_travail_reciproque_corrige.pdf" },
     ]},
     { titre: "Calcul littéral", ressources: [
       { titre: "Cours", lien: "3e/calcul-litteral/Calcul_litteral.pdf", ipad: "3e/calcul-litteral/Calcul_litteral_iPad.pdf" },
       { titre: "Plan de travail", description: "Double distributivité.", lien: "3e/calcul-litteral/Plan_de_travail.pdf", ipad: "3e/calcul-litteral/Plan_de_travail_iPad.pdf", corrige: "3e/calcul-litteral/Plan_de_travail_corrige.pdf" },
       { titre: "Le programme de Jack", lien: "3e/calcul-litteral/Le_programme_de_Jack.pdf", corrige: "3e/calcul-litteral/Le_programme_de_Jack_corrige.pdf" },
-      { titre: "Programme de calculs", lien: "3e/calcul-litteral/Programme_de_calculs.pdf" },
+      { titre: "Programme de calculs", lien: "3e/calcul-litteral/Programme_de_calculs.pdf", corrige: "3e/calcul-litteral/Programme_de_calculs_corrige.pdf" },
     ]},
     { titre: "Notion de fonction", ressources: [
       { titre: "Cours", lien: "3e/fonctions/cours_notion_de_fonction.pdf", ipad: "3e/fonctions/cours_notion_de_fonction_iPad.pdf" },
