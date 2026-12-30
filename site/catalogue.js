@@ -155,6 +155,10 @@ const CATALOGUE = [
       { titre: "Cours", lien: "terminaleSpe/espace/cours_orthogonalite_espace.pdf", ipad: "terminaleSpe/espace/cours_orthogonalite_espace_iPad.pdf" },
       { titre: "Fiche d'exercices", lien: "terminaleSpe/espace/fiche_ex_orthogonalite_espace.pdf", corrige: "terminaleSpe/espace/fiche_ex_orthogonalite_espace_corrige.pdf" },
     ]},
+    { titre: "Suites, chapitre 2", ressources: [
+      { titre: "Cours", lien: "terminaleSpe/suites/Suites_2.pdf", ipad: "terminaleSpe/suites/Suites_2_iPad.pdf" },
+      { titre: "Fiche d'exercices", description: "Exercices type bac.", lien: "terminaleSpe/suites/Exercices_suites_2.pdf", corrige: "terminaleSpe/suites/Exercices_suites_2_corrige.pdf" },
+    ]},
     { titre: "Devoirs maison", ressources: [
       { titre: "DM 1", lien: "terminaleSpe/dm/DM1.pdf", corrige: "terminaleSpe/dm/DM1_corrige.pdf" },
       { titre: "DM 2", lien: "terminaleSpe/dm/DM2.pdf", corrige: "terminaleSpe/dm/DM2_corrige.pdf" },
