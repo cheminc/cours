@@ -26,6 +26,8 @@ h1{font-weight:400;font-size:clamp(2.3rem,5.4vw,4.1rem);line-height:1.05}
 .planches a{display:block;height:100%;border:1px solid var(--encre);padding:20px 20px 16px;text-decoration:none}
 .planches a:hover{color:var(--encre);outline:2px solid var(--encre);outline-offset:-1px}
 .planches a:focus-visible{outline:3px solid var(--rouge);outline-offset:3px}
+.planches .vide{height:100%;border:1px dashed #777;padding:20px 20px 16px;color:#595959}
+.planches .vide .figure{opacity:.35}
 .legende{border-top:1px solid var(--encre);margin-top:16px;padding-top:10px}
 .planches h2{font-size:1.8rem;line-height:1.1}
 .planches p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px}
@@ -37,6 +39,7 @@ header .figure{flex:0 1 250px}
 h1 small{display:block;font-size:.46em;line-height:1.25;font-style:italic;margin-top:.2em}
 .table{columns:2 400px;column-gap:56px}
 .table section{break-inside:avoid;margin-bottom:28px}
+.table.seule{columns:auto;max-width:760px}
 .table h2{font-size:1.65rem;line-height:1.2;margin-bottom:2px}
 .table h2 span{font-weight:400}
 .ligne{display:flex;align-items:flex-end;column-gap:10px}
@@ -52,7 +55,7 @@ h1 small{display:block;font-size:.46em;line-height:1.25;font-style:italic;margin
   .menu a{padding:7px 0}
   header .figure{flex-basis:130px}
   .versions{flex-direction:column;align-items:flex-end}
-  .planches a{display:flex;align-items:center;gap:16px;padding:12px}
+  .planches a,.planches .vide{display:flex;align-items:center;gap:16px;padding:12px}
   .planches .figure{flex:0 0 40%}
   .legende{flex:1;border:0;margin:0;padding:0}
   .planches h2{font-size:1.6rem}

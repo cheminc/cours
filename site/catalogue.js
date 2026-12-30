@@ -11,6 +11,10 @@
             sont des chemins, comme « lien ».
    - une classe dont la liste « chapitres » est vide apparaît en gris
      sur l'accueil et devient cliquable dès la première ressource.
+   - rubriques (facultatif) : la page de la classe devient un sommaire, et
+     chaque rubrique a sa page, dans classe/dossier/index.html. Un chapitre
+     va dans la rubrique « chapitres », sauf s'il porte rubrique: "ds", etc.
+     Une rubrique vide est affichée « À venir ».
    ───────────────────────────────────────────────────────────── */
 const CATALOGUE = [
 
@@ -112,7 +116,14 @@ const CATALOGUE = [
     ]},
   ]},
 
-  { dossier: "terminaleSpe", niveau: "Tle", matiere: "Spécialité maths", chapitres: [
+  { dossier: "terminaleSpe", niveau: "Tle", matiere: "Spécialité maths", rubriques: [
+    { dossier: "chapitres", titre: "Chapitres" },
+    { dossier: "grand-oral", titre: "Grand oral" },
+    { dossier: "ds", titre: "Devoirs surveillés" },
+    { dossier: "dm", titre: "Devoirs maison" },
+    { dossier: "automatismes", titre: "Automatismes" },
+    { dossier: "pour-aller-plus-loin", titre: "Pour aller plus loin" },
+  ], chapitres: [
     { titre: "Suites, chapitre 1", ressources: [
       { titre: "Cours", lien: "terminaleSpe/suites/Suites_1.pdf", ipad: "terminaleSpe/suites/Suites_1_iPad.pdf" },
     ]},
@@ -179,19 +190,19 @@ const CATALOGUE = [
       { titre: "Cours", lien: "terminaleSpe/loi-des-grands-nombres/Loi_des_grands_nombres.pdf", ipad: "terminaleSpe/loi-des-grands-nombres/Loi_des_grands_nombres_iPad.pdf" },
       { titre: "Fiche d'exercices", lien: "terminaleSpe/loi-des-grands-nombres/Exercices_loi_des_grands_nombres.pdf", corrige: "terminaleSpe/loi-des-grands-nombres/Exercices_loi_des_grands_nombres_corrige.pdf" },
     ]},
-    { titre: "Devoirs maison", ressources: [
+    { titre: "Devoirs maison", rubrique: "dm", ressources: [
       { titre: "DM 1", lien: "terminaleSpe/dm/DM1.pdf", corrige: "terminaleSpe/dm/DM1_corrige.pdf" },
       { titre: "DM 2", lien: "terminaleSpe/dm/DM2.pdf", corrige: "terminaleSpe/dm/DM2_corrige.pdf" },
       { titre: "DM 3", lien: "terminaleSpe/dm/DM3.pdf", corrige: "terminaleSpe/dm/DM3_corrige.pdf" },
       { titre: "DM, succession d'épreuves", lien: "terminaleSpe/dm/DM_succession_epreuves.pdf", corrige: "terminaleSpe/dm/DM_succession_epreuves_corrige.pdf" },
     ]},
-    { titre: "Devoirs surveillés", ressources: [
+    { titre: "Devoirs surveillés", rubrique: "ds", ressources: [
       { titre: "DS 1, suites, récurrence et limites", lien: "terminaleSpe/ds/DS1.pdf", corrige: "terminaleSpe/ds/DS1_corrige.pdf" },
       { titre: "DS 2, TVI, limites et dérivation", lien: "terminaleSpe/ds/DS2.pdf", corrige: "terminaleSpe/ds/DS2_corrige.pdf" },
       { titre: "DS 3, convexité", lien: "terminaleSpe/ds/DS3.pdf", corrige: "terminaleSpe/ds/DS3_corrige.pdf" },
       { titre: "Bac blanc, novembre 2026", lien: "terminaleSpe/ds/Bac_blanc.pdf", corrige: "terminaleSpe/ds/Bac_blanc_corrige.pdf" },
     ]},
-    { titre: "Grand oral", ressources: [
+    { titre: "Grand oral", rubrique: "grand-oral", ressources: [
       { titre: "L'épreuve : règles, grille indicative et sites utiles", description: "Les règles de la session 2027.", lien: "terminaleSpe/grand-oral/" },
       { titre: "Idées de problématiques", description: "Des questions présentées par d'anciens candidats, classées par thème.", lien: "terminaleSpe/grand-oral/problematiques.html" },
     ]},

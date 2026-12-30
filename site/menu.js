@@ -20,7 +20,11 @@
   const chemin = decodeURI(location.pathname).slice(decodeURI(racine.pathname).length).replace(/index\.html$/, "");
   const liens = c => c.chapitres.flatMap(h => h.ressources.map(r => r.lien));
   const ici = CATALOGUE.find(c => liens(c).includes(chemin)) ||
-              CATALOGUE.find(c => chemin && liens(c).some(l => l.startsWith(chemin)));
+              CATALOGUE.find(c => chemin && liens(c).some(l => l.startsWith(chemin))) ||
+              CATALOGUE.find(c => chemin.startsWith(c.dossier + "/"));
+  // Classe à rubriques : la rubrique de la page, pour y revenir directement.
+  const chapitre = ici && ici.chapitres.find(h => h.ressources.some(r => r.lien === chemin));
+  const rubrique = chapitre && (ici.rubriques || []).find(r => r.dossier === (chapitre.rubrique || "chapitres"));
 
   const police = new FontFace("Old Standard TT", `url("${new URL("site/polices/old-standard-tt-latin-400-normal.woff2", racine)}")`);
   document.fonts.add(police); police.load().catch(() => {});
@@ -73,6 +77,7 @@
     const nav = document.createElement("nav"); nav.setAttribute("aria-label", "Menu du site");
     nav.append(lien("Accueil", adresse("./")));
     if (ici) nav.append(lien(court(ici), adresse(ici.dossier + "/")));
+    if (rubrique) nav.append(lien(rubrique.titre, adresse(ici.dossier + "/" + rubrique.dossier + "/")));
     nav.append(classes());
     ombre.append(style, nav);
     document.body.prepend(hote);
