@@ -243,16 +243,16 @@ const CATALOGUE = [
     ]},
     { titre: "Énergie, choix de développement et futur climatique", ressources: [
       { titre: "Cours", lien: "terminaleES/energie/Energie_et_climat.pdf" },
-      { titre: "Activité 1, qu'est-ce que l'énergie ?", lien: "terminaleES/energie/Activite_1.pdf", ipad: "terminaleES/energie/Activite_1_iPad.pdf" },
-      { titre: "Activité 2, énergie et puissance", lien: "terminaleES/energie/Activite_2.pdf", ipad: "terminaleES/energie/Activite_2_iPad.pdf" },
-      { titre: "Activité 3, bilan énergétique", lien: "terminaleES/energie/Activite_3.pdf", ipad: "terminaleES/energie/Activite_3_iPad.pdf" },
-      { titre: "Activité 4, émissions de CO₂", lien: "terminaleES/energie/Activite_4.pdf", ipad: "terminaleES/energie/Activite_4_iPad.pdf" },
-      { titre: "Activité 5, empreinte carbone", lien: "terminaleES/energie/Activite_5.pdf", ipad: "terminaleES/energie/Activite_5_iPad.pdf" },
+      { titre: "Activité 1, qu'est-ce que l'énergie ?", lien: "terminaleES/energie/Activite_1.pdf", ipad: "terminaleES/energie/Activite_1_iPad.pdf", corrige: "terminaleES/energie/Activite_1_corrige.pdf" },
+      { titre: "Activité 2, énergie et puissance", lien: "terminaleES/energie/Activite_2.pdf", ipad: "terminaleES/energie/Activite_2_iPad.pdf", corrige: "terminaleES/energie/Activite_2_corrige.pdf" },
+      { titre: "Activité 3, bilan énergétique", lien: "terminaleES/energie/Activite_3.pdf", ipad: "terminaleES/energie/Activite_3_iPad.pdf", corrige: "terminaleES/energie/Activite_3_corrige.pdf" },
+      { titre: "Activité 4, émissions de CO₂", lien: "terminaleES/energie/Activite_4.pdf", ipad: "terminaleES/energie/Activite_4_iPad.pdf", corrige: "terminaleES/energie/Activite_4_corrige.pdf" },
+      { titre: "Activité 5, empreinte carbone", lien: "terminaleES/energie/Activite_5.pdf", ipad: "terminaleES/energie/Activite_5_iPad.pdf", corrige: "terminaleES/energie/Activite_5_corrige.pdf" },
     ]},
     { titre: "Deux siècles d'énergie électrique", ressources: [
       { titre: "Cours", lien: "terminaleES/electricite/Energie_electrique.pdf" },
-      { titre: "Activité 1, de l'induction à l'alternateur", lien: "terminaleES/electricite/Activite_1.pdf", ipad: "terminaleES/electricite/Activite_1_iPad.pdf" },
-      { titre: "Activité 2, caractéristiques et rendement d'un alternateur", lien: "terminaleES/electricite/Activite_2.pdf", ipad: "terminaleES/electricite/Activite_2_iPad.pdf" },
+      { titre: "Activité 1, de l'induction à l'alternateur", lien: "terminaleES/electricite/Activite_1.pdf", ipad: "terminaleES/electricite/Activite_1_iPad.pdf", corrige: "terminaleES/electricite/Activite_1_corrige.pdf" },
+      { titre: "Activité 2, caractéristiques et rendement d'un alternateur", lien: "terminaleES/electricite/Activite_2.pdf", ipad: "terminaleES/electricite/Activite_2_iPad.pdf", corrige: "terminaleES/electricite/Activite_2_corrige.pdf" },
     ]},
   ]},
 
