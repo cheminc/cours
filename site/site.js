@@ -20,8 +20,8 @@
     e.append(...enfants);
     return e;
   }
-  // Les PDF s'ouvrent dans un nouvel onglet, les pages web dans le même.
-  const onglet = lien => lien.endsWith(".pdf") ? { target: "_blank", rel: "noopener" } : {};
+  // Les PDF et les autres sites s'ouvrent dans un nouvel onglet, les pages du site dans le même.
+  const onglet = lien => lien.endsWith(".pdf") || /^https?:/.test(lien) ? { target: "_blank", rel: "noopener" } : {};
   function figure(dossier) {
     const f = el("div", { class: "figure" });
     f.innerHTML = FIGURES[dossier] || "";
@@ -98,7 +98,7 @@
           if (r[cle]) versions.append(el("a", { class: "plus", href: adresse(r[cle]), ...onglet(r[cle]),
             "aria-label": texte + " : " + r.titre + ", " + ch.titre }, texte));
         if (!versions.childElementCount)
-          versions.append(el("span", { class: "genre" }, r.lien.endsWith(".pdf") ? "PDF" : "Page web"));
+          versions.append(el("span", { class: "genre" }, r.lien.endsWith(".pdf") ? "PDF" : /^https?:/.test(r.lien) ? "Autre site" : "Page web"));
         const li = el("li", {}, el("div", { class: "ligne" },
           // Espace insécable avant ? ! : ; pour ne pas les isoler en début de ligne.
           el("a", { class: "principal", href: adresse(r.lien), ...onglet(r.lien) }, r.titre.replace(/ ([?!:;])/g, "\u00a0$1")),

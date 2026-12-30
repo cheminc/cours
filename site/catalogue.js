@@ -7,6 +7,7 @@
    - lien : chemin depuis la racine du site, SANS « / » au début
             et SANS https://… (c'est ce qui rend le site déplaçable).
             Un dossier se termine par « / », un fichier par .html ou .pdf.
+            Seule exception : un document hébergé ailleurs, avec son adresse https://… complète.
    - description, ipad, corrige : facultatifs. « ipad » et « corrige »
             sont des chemins, comme « lien ».
    - une classe dont la liste « chapitres » est vide apparaît en gris
@@ -205,6 +206,13 @@ const CATALOGUE = [
     { titre: "Grand oral", rubrique: "grand-oral", ressources: [
       { titre: "L'épreuve : règles, grille indicative et sites utiles", description: "Les règles de la session 2027.", lien: "terminaleSpe/grand-oral/" },
       { titre: "Idées de problématiques", description: "Des questions présentées par d'anciens candidats, classées par thème.", lien: "terminaleSpe/grand-oral/problematiques.html" },
+    ]},
+    { titre: "Automatismes", rubrique: "automatismes", ressources: [
+      { titre: "Cahier de calcul, Première spé", description: "1 445 calculs corrigés, pour revoir le programme de Première. Sur le site de Colas Bardavid.", lien: "https://colasbd.github.io/cdc-lycee-premiere/" },
+      { titre: "Cahier de calcul, Terminale spé", description: "1 515 calculs corrigés. Sur le site de Colas Bardavid : choisir ensuite « Terminale ».", lien: "https://colasbd.github.io/cdc-lycee/" },
+    ]},
+    { titre: "Pour aller plus loin", rubrique: "pour-aller-plus-loin", ressources: [
+      { titre: "Du lycée aux CPGE scientifiques", description: "Le polycopié des lycées Louis-le-Grand et Henri-IV pour préparer l'entrée en prépa. Corrigé rédigé par un collectif d'élèves, sur le site Wikiprépa.", lien: "https://www.louislegrand.fr/wp-content/uploads/2022/02/EXOS-TERMINALE3-3-AVECDESSIN-2.pdf", corrige: "https://wikiprepa.fr/wp-content/uploads/Correction_Poly_Transition_Prepa_LLG_H4.pdf" },
     ]},
   ]},
 
