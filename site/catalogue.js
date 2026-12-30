@@ -205,8 +205,8 @@ const CATALOGUE = [
       { titre: "DM 1", lien: "terminaleSpe/dm/DM1.pdf", corrige: "terminaleSpe/dm/DM1_corrige.pdf" },
       { titre: "DM 2", lien: "terminaleSpe/dm/DM2.pdf", corrige: "terminaleSpe/dm/DM2_corrige.pdf" },
       { titre: "DM 3", lien: "terminaleSpe/dm/DM3.pdf", corrige: "terminaleSpe/dm/DM3_corrige.pdf" },
-      { titre: "DM 4, étude de ln(x)/x", lien: "terminaleSpe/dm/DM4.pdf" },
-      { titre: "DM 5, succession d'épreuves", lien: "terminaleSpe/dm/DM_succession_epreuves.pdf" },
+      { titre: "DM 4", lien: "terminaleSpe/dm/DM4.pdf" },
+      { titre: "DM 5", lien: "terminaleSpe/dm/DM_succession_epreuves.pdf" },
     ]},
     { titre: "2026-2027", rubrique: "ds", ressources: [
       { titre: "DS 1, suites, récurrence et limites", lien: "terminaleSpe/ds/DS1.pdf", corrige: "terminaleSpe/ds/DS1_corrige.pdf" },
