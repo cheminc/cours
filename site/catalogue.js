@@ -111,8 +111,8 @@ const CATALOGUE = [
   ]},
 
   { dossier: "terminaleSpe", niveau: "Tle", matiere: "Spécialité maths", chapitres: [
-    { titre: "Suites", ressources: [
-      { titre: "Cours, chapitre 1", lien: "terminaleSpe/suites/Suites_1.pdf", ipad: "terminaleSpe/suites/Suites_1_iPad.pdf" },
+    { titre: "Suites, chapitre 1", ressources: [
+      { titre: "Cours", lien: "terminaleSpe/suites/Suites_1.pdf", ipad: "terminaleSpe/suites/Suites_1_iPad.pdf" },
     ]},
     { titre: "Limites de fonctions, chapitre 1", ressources: [
       { titre: "Cours", lien: "terminaleSpe/limites/Limites_1.pdf", ipad: "terminaleSpe/limites/Limites_1_iPad.pdf" },
