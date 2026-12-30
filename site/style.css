@@ -50,6 +50,23 @@ h1 small{display:block;font-size:.46em;line-height:1.25;font-style:italic;margin
 .plus,.genre{padding:9px 0;font-style:italic;line-height:1.25}
 .plus{color:var(--rouge);text-underline-offset:.18em}
 .table li p{margin:-6px 0 6px;font-size:1.0625rem;line-height:1.35}
+/* Sommaire d'une classe : tient dans un écran d'ordinateur, sans défiler.
+   La hauteur des dessins s'adapte à celle de la fenêtre. */
+@media (min-width:900px){
+  .sommaire{padding:10px}
+  .sommaire main{min-height:0;padding:8px 32px 20px}
+  .sommaire .menu{margin-bottom:10px}
+  .sommaire header{align-items:center;margin-bottom:16px;padding-bottom:8px}
+  .sommaire h1{font-size:2.1rem}
+  .sommaire h1 small{display:inline;font-size:.6em;margin-left:.6em}
+  .sommaire header .figure{flex:none;width:84px}
+  .sommaire .planches{grid-template-columns:repeat(3,1fr);gap:14px}
+  .sommaire .planches a,.sommaire .planches .vide{padding:10px 16px 8px}
+  .sommaire .planches .figure svg{width:auto;max-width:100%;margin:auto;height:clamp(110px,calc((100vh - 335px)/2),260px)}
+  .sommaire .legende{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:8px;padding-top:6px}
+  .sommaire .planches h2{font-size:1.35rem}
+  .sommaire .planches p{font-size:1.0625rem;white-space:nowrap}
+}
 @media (max-width:560px){
   .menu{gap:0 16px;font-size:1.05rem}
   .menu a{padding:7px 0}
