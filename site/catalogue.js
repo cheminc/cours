@@ -81,7 +81,6 @@ const CATALOGUE = [
       { titre: "DS 1, rattrapage", lien: "seconde/ds/DS1_rattrapage.pdf", corrige: "seconde/ds/DS1_rattrapage_corrige.pdf" },
       { titre: "DS 2, fractions, puissances et racines", lien: "seconde/ds/DS2.pdf", corrige: "seconde/ds/DS2_corrige.pdf" },
       { titre: "DS 3, racines et vecteurs", lien: "seconde/ds/DS3.pdf", corrige: "seconde/ds/DS3_corrige.pdf" },
-      { titre: "DS 4, notion de fonction", lien: "seconde/ds/DS4.pdf", corrige: "seconde/ds/DS4_corrige.pdf" },
     ]},
   ]},
 
