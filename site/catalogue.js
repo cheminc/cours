@@ -137,6 +137,10 @@ const CATALOGUE = [
       { titre: "Fiche d'exercices", lien: "terminaleSpe/loi-binomiale/Exercices_loi_binomiale.pdf", corrige: "terminaleSpe/loi-binomiale/Exercices_loi_binomiale_corrige.pdf" },
       { titre: "La planche à débloquer", description: "Construire la planche de Galton étape par étape, en répondant aux questions.", lien: "terminaleSpe/loi-binomiale/" },
     ]},
+    { titre: "Fonction logarithme népérien", ressources: [
+      { titre: "Cours", lien: "terminaleSpe/logarithme/Logarithme.pdf", ipad: "terminaleSpe/logarithme/Logarithme_iPad.pdf" },
+      { titre: "Fiche d'exercices", lien: "terminaleSpe/logarithme/Exercices_logarithme.pdf", corrige: "terminaleSpe/logarithme/Exercices_logarithme_corrige.pdf" },
+    ]},
     { titre: "Combinatoire et dénombrement", ressources: [
       { titre: "Cours", lien: "terminaleSpe/combinatoire/Combinatoire.pdf", ipad: "terminaleSpe/combinatoire/Combinatoire_iPad.pdf" },
       { titre: "Fiche d'exercices", lien: "terminaleSpe/combinatoire/Exercices_combinatoire.pdf", corrige: "terminaleSpe/combinatoire/Exercices_combinatoire_corrige.pdf" },
