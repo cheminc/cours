@@ -116,6 +116,8 @@ const CATALOGUE = [
     ]},
     { titre: "Limites de fonctions", ressources: [
       { titre: "Cours, chapitre 1", lien: "terminaleSpe/limites/Limites_1.pdf", ipad: "terminaleSpe/limites/Limites_1_iPad.pdf" },
+      { titre: "Cours, chapitre 2", lien: "terminaleSpe/limites/Limites_2.pdf", ipad: "terminaleSpe/limites/Limites_2_iPad.pdf" },
+      { titre: "Fiche d'exercices, chapitre 2", lien: "terminaleSpe/limites/Exercices_limites_2.pdf", corrige: "terminaleSpe/limites/Exercices_limites_2_corrige.pdf" },
     ]},
     { titre: "Dérivation", ressources: [
       { titre: "Cours", lien: "terminaleSpe/derivation/Derivation.pdf" },
