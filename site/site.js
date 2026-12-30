@@ -40,6 +40,7 @@
   }
 
   function accueil(main) {
+    document.body.classList.add("sommaire");
     const grille = el("ul", { class: "planches" });
     for (const c of CATALOGUE.filter(nombre)) {
       const k = nombre(c);
