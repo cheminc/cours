@@ -154,6 +154,10 @@ const CATALOGUE = [
       { titre: "DS 3, convexité", lien: "terminaleSpe/ds/DS3.pdf", corrige: "terminaleSpe/ds/DS3_corrige.pdf" },
       { titre: "Bac blanc, novembre 2026", lien: "terminaleSpe/ds/Bac_blanc.pdf", corrige: "terminaleSpe/ds/Bac_blanc_corrige.pdf" },
     ]},
+    { titre: "Grand oral", ressources: [
+      { titre: "L'épreuve : règles, grille indicative et sites utiles", description: "Les règles de la session 2027.", lien: "terminaleSpe/grand-oral/" },
+      { titre: "Idées de problématiques", description: "Des questions présentées par d'anciens candidats, classées par thème.", lien: "terminaleSpe/grand-oral/problematiques.html" },
+    ]},
   ]},
 
   { dossier: "terminaleES", niveau: "Tle", matiere: "Enseignement scientifique", chapitres: [

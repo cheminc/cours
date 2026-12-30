@@ -54,7 +54,7 @@
     let n = 0;
     for (const ch of c.chapitres) {
       // Les devoirs ne sont pas des chapitres : ils ne sont pas numérotés.
-      const num = /^(Devoirs|Brevet|Bac)/.test(ch.titre) ? "" : (ROMAINS[n++] || n) + ". ";
+      const num = /^(Devoirs|Brevet|Bac|Grand oral)/.test(ch.titre) ? "" : (ROMAINS[n++] || n) + ". ";
       const liste = el("ul");
       for (const r of ch.ressources) {
         const versions = el("span", { class: "versions" });
