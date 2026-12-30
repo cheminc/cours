@@ -15,7 +15,7 @@ Les PDF s'ouvrent dans un nouvel onglet, les pages web dans le même.
 
 Les dessins de chaque classe sont dans `site/figures.js`.
 
-La page de Terminale spé est un sommaire à rubriques (chapitres, Grand oral, DS, DM, automatismes, pour aller plus loin). Pour ajouter une ressource hors chapitres, donner `rubrique: "automatismes"`, par exemple, au groupe de ressources dans `site/catalogue.js`.
+Les pages de Seconde (maths) et de Terminale spé sont des sommaires à rubriques (chapitres, automatismes, DS…). Pour ajouter une ressource hors chapitres, donner `rubrique: "automatismes"`, par exemple, au groupe de ressources dans `site/catalogue.js`.
 
 Le dépôt est public : n'y mettre aucun nom, note ou photo d'élève.
 

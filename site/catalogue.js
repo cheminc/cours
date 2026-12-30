@@ -61,7 +61,11 @@ const CATALOGUE = [
     ]},
   ]},
 
-  { dossier: "seconde", niveau: "2de", matiere: "Mathématiques", chapitres: [
+  { dossier: "seconde", niveau: "2de", matiere: "Mathématiques", rubriques: [
+    { dossier: "chapitres", titre: "Chapitres" },
+    { dossier: "automatismes", titre: "Automatismes" },
+    { dossier: "ds", titre: "Devoirs surveillés" },
+  ], chapitres: [
     { titre: "Calcul littéral", ressources: [
       { titre: "Cours", lien: "seconde/calcul-litteral/Calcul_litteral.pdf", ipad: "seconde/calcul-litteral/Calcul_litteral_iPad.pdf" },
     ]},
@@ -82,12 +86,17 @@ const CATALOGUE = [
     { titre: "Notion de fonction", ressources: [
       { titre: "Cours", lien: "seconde/fonctions/Notion_de_fonction.pdf", ipad: "seconde/fonctions/Notion_de_fonction_iPad.pdf" },
     ]},
-    { titre: "Devoirs surveillés", ressources: [
+    { titre: "Devoirs surveillés", rubrique: "ds", ressources: [
       { titre: "DS 0, diagnostic", lien: "seconde/ds/DS0.pdf", corrige: "seconde/ds/DS0_corrige.pdf" },
       { titre: "DS 1, calcul littéral", lien: "seconde/ds/DS1.pdf", corrige: "seconde/ds/DS1_corrige.pdf" },
       { titre: "DS 1, rattrapage", lien: "seconde/ds/DS1_rattrapage.pdf", corrige: "seconde/ds/DS1_rattrapage_corrige.pdf" },
       { titre: "DS 2, fractions, puissances et racines", lien: "seconde/ds/DS2.pdf", corrige: "seconde/ds/DS2_corrige.pdf" },
       { titre: "DS 3, racines et vecteurs", lien: "seconde/ds/DS3.pdf", corrige: "seconde/ds/DS3_corrige.pdf" },
+    ]},
+    { titre: "Automatismes", rubrique: "automatismes", ressources: [
+      { titre: "Cahier de calcul, Seconde", description: "Un cahier pour s'entraîner au calcul en autonomie. Sur le site de Colas Bardavid.", lien: "https://colasbd.github.io/cdc-seconde/" },
+      { titre: "MathALÉA", description: "Des exercices aux données aléatoires : choisir « Seconde » ou « Course aux nombres » dans le menu de gauche.", lien: "https://coopmaths.fr/alea/" },
+      { titre: "Les Nombres maudits", description: "Un jeu de calcul mental à quatre niveaux, de la 6e à la 3e. Sur le site Mathix.", lien: "https://mathix.org/calcul_mental_nombres_maudits/" },
     ]},
   ]},
 

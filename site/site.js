@@ -64,7 +64,7 @@
       const chs = chapitresDe(c, r.dossier), k = chs.reduce((n, ch) => n + ch.ressources.length, 0);
       const compte = !k ? "À venir" : r.dossier === "chapitres" ? chs.length + (chs.length > 1 ? " chapitres" : " chapitre")
         : k + (k > 1 ? " ressources" : " ressource");
-      const contenu = [figure(c.dossier + "/" + r.dossier),
+      const contenu = [figure("rubrique/" + r.dossier),
         el("div", { class: "legende" }, el("h2", {}, r.titre), el("p", {}, el("em", {}, compte)))];
       grille.append(el("li", {}, k ? el("a", { href: adresse(c.dossier + "/" + r.dossier + "/") }, ...contenu)
         : el("div", { class: "vide" }, ...contenu)));
@@ -82,7 +82,7 @@
     document.title = (rubrique ? rubrique.titre + ", " : "") + c.matiere + ", " + NOMS[c.niveau];
     main.append(retour, el("header", {}, rubrique
       ? el("h1", {}, rubrique.titre, el("small", {}, NOMS[c.niveau] + ", " + c.matiere.toLowerCase()))
-      : el("h1", {}, NOMS[c.niveau], el("small", {}, c.matiere)), figure(rubrique ? dossier + "/" + cle : dossier)));
+      : el("h1", {}, NOMS[c.niveau], el("small", {}, c.matiere)), figure(rubrique ? "rubrique/" + cle : dossier)));
     if (c.rubriques && !rubrique) { document.body.classList.add("sommaire"); main.append(sommaire(c)); return; }
     const chapitres = rubrique ? chapitresDe(c, cle) : c.chapitres;
     if (rubrique && !chapitres.length) main.append(el("p", {}, "Rien n'est encore en ligne dans cette rubrique."));
