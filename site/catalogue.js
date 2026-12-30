@@ -134,6 +134,10 @@ const CATALOGUE = [
       { titre: "Cours", lien: "terminaleSpe/espace/cours_vecteurs_espace.pdf", ipad: "terminaleSpe/espace/cours_vecteurs_espace_iPad.pdf" },
       { titre: "Fiche d'exercices", lien: "terminaleSpe/espace/fiche_ex_vecteurs_espace.pdf", corrige: "terminaleSpe/espace/fiche_ex_vecteurs_espace_corrige.pdf" },
     ]},
+    { titre: "Orthogonalité dans l'espace", ressources: [
+      { titre: "Cours", lien: "terminaleSpe/espace/cours_orthogonalite_espace.pdf", ipad: "terminaleSpe/espace/cours_orthogonalite_espace_iPad.pdf" },
+      { titre: "Fiche d'exercices", lien: "terminaleSpe/espace/fiche_ex_orthogonalite_espace.pdf", corrige: "terminaleSpe/espace/fiche_ex_orthogonalite_espace_corrige.pdf" },
+    ]},
     { titre: "Loi binomiale", ressources: [
       { titre: "Cours", lien: "terminaleSpe/loi-binomiale/Loi_binomiale.pdf", ipad: "terminaleSpe/loi-binomiale/Loi_binomiale_iPad.pdf" },
       { titre: "Fiche d'exercices", lien: "terminaleSpe/loi-binomiale/Exercices_loi_binomiale.pdf", corrige: "terminaleSpe/loi-binomiale/Exercices_loi_binomiale_corrige.pdf" },
