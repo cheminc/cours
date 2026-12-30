@@ -91,8 +91,9 @@
     let n = 0;
     for (const ch of chapitres) {
       // Les devoirs ne sont pas des chapitres : ils ne sont pas numérotés.
-      const num = /^(Devoirs|Brevet|Bac|Grand oral)/.test(ch.titre) ? "" : (ROMAINS[n++] || n) + ". ";
+      const num = (rubrique && cle !== "chapitres") || /^(Devoirs|Brevet|Bac|Grand oral)/.test(ch.titre) ? "" : (ROMAINS[n++] || n) + ". ";
       const liste = el("ul");
+      if (!ch.ressources.length) liste.append(el("li", {}, el("p", { class: "vide" }, "À venir.")));
       for (const r of ch.ressources) {
         const versions = el("span", { class: "versions" });
         for (const [cle, texte] of [["ipad", "Version formulaire"], ["corrige", "Corrigé"]])

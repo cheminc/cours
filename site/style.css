@@ -50,6 +50,7 @@ h1 small{display:block;font-size:.46em;line-height:1.25;font-style:italic;margin
 .plus,.genre{padding:9px 0;font-style:italic;line-height:1.25}
 .plus{color:var(--rouge);text-underline-offset:.18em}
 .table li p{margin:-6px 0 6px;font-size:1.0625rem;line-height:1.35}
+.table li p.vide{margin:8px 0;font-style:italic}
 /* Accueil et sommaire d'une classe : tiennent dans un écran d'ordinateur, sans défiler.
    La hauteur des dessins s'adapte à celle de la fenêtre. */
 @media (min-width:900px){

@@ -86,13 +86,14 @@ const CATALOGUE = [
     { titre: "Notion de fonction", ressources: [
       { titre: "Cours", lien: "seconde/fonctions/Notion_de_fonction.pdf", ipad: "seconde/fonctions/Notion_de_fonction_iPad.pdf" },
     ]},
-    { titre: "Devoirs surveillés", rubrique: "ds", ressources: [
+    { titre: "2026-2027", rubrique: "ds", ressources: [
       { titre: "DS 0, diagnostic", lien: "seconde/ds/DS0.pdf", corrige: "seconde/ds/DS0_corrige.pdf" },
       { titre: "DS 1, calcul littéral", lien: "seconde/ds/DS1.pdf", corrige: "seconde/ds/DS1_corrige.pdf" },
       { titre: "DS 1, rattrapage", lien: "seconde/ds/DS1_rattrapage.pdf", corrige: "seconde/ds/DS1_rattrapage_corrige.pdf" },
       { titre: "DS 2, fractions, puissances et racines", lien: "seconde/ds/DS2.pdf", corrige: "seconde/ds/DS2_corrige.pdf" },
       { titre: "DS 3, racines et vecteurs", lien: "seconde/ds/DS3.pdf", corrige: "seconde/ds/DS3_corrige.pdf" },
     ]},
+    { titre: "Anciens DS", rubrique: "ds", ressources: []},
     { titre: "Automatismes", rubrique: "automatismes", ressources: [
       { titre: "Cahier de calcul, Seconde", description: "Un cahier pour s'entraîner au calcul en autonomie. Sur le site de Colas Bardavid.", lien: "https://colasbd.github.io/cdc-seconde/" },
       { titre: "MathALÉA", description: "Des exercices aux données aléatoires : choisir « Seconde » ou « Course aux nombres » dans le menu de gauche.", lien: "https://coopmaths.fr/alea/" },
@@ -206,11 +207,21 @@ const CATALOGUE = [
       { titre: "DM 3", lien: "terminaleSpe/dm/DM3.pdf", corrige: "terminaleSpe/dm/DM3_corrige.pdf" },
       { titre: "DM, succession d'épreuves", lien: "terminaleSpe/dm/DM_succession_epreuves.pdf", corrige: "terminaleSpe/dm/DM_succession_epreuves_corrige.pdf" },
     ]},
-    { titre: "Devoirs surveillés", rubrique: "ds", ressources: [
+    { titre: "2026-2027", rubrique: "ds", ressources: [
       { titre: "DS 1, suites, récurrence et limites", lien: "terminaleSpe/ds/DS1.pdf", corrige: "terminaleSpe/ds/DS1_corrige.pdf" },
       { titre: "DS 2, TVI, limites et dérivation", lien: "terminaleSpe/ds/DS2.pdf", corrige: "terminaleSpe/ds/DS2_corrige.pdf" },
       { titre: "DS 3, convexité", lien: "terminaleSpe/ds/DS3.pdf", corrige: "terminaleSpe/ds/DS3_corrige.pdf" },
       { titre: "Bac blanc, novembre 2026", lien: "terminaleSpe/ds/Bac_blanc.pdf", corrige: "terminaleSpe/ds/Bac_blanc_corrige.pdf" },
+    ]},
+    { titre: "Anciens DS", rubrique: "ds", ressources: [
+      { titre: "DS 1, suites et limites de fonctions", description: "Octobre 2025. Corrigé des exercices 2 et 3.", lien: "terminaleSpe/ds/anciens/DS1_2025.pdf", corrige: "terminaleSpe/ds/anciens/DS1_2025_corrige.pdf" },
+      { titre: "DS 1 bis, suites et limites de fonctions", description: "Octobre 2025.", lien: "terminaleSpe/ds/anciens/DS1bis_2025.pdf", corrige: "terminaleSpe/ds/anciens/DS1bis_2025_corrige.pdf" },
+      { titre: "Bac blanc, novembre 2025", description: "Suites, limites et dérivation.", lien: "terminaleSpe/ds/anciens/Bac_blanc_2025_11.pdf", corrige: "terminaleSpe/ds/anciens/Bac_blanc_2025_11_corrige.pdf" },
+      { titre: "DS 2, TVI et convexité", description: "Décembre 2025.", lien: "terminaleSpe/ds/anciens/DS2_2025.pdf" },
+      { titre: "DS 3, géométrie dans l'espace", description: "Janvier 2026.", lien: "terminaleSpe/ds/anciens/DS3_2025.pdf" },
+      { titre: "Bac blanc, novembre 2024", description: "Suites, limites et convexité.", lien: "terminaleSpe/ds/anciens/Bac_blanc_2024_11.pdf" },
+      { titre: "Bac blanc, janvier 2025", description: "Logarithme, loi binomiale, convexité et espace.", lien: "terminaleSpe/ds/anciens/Bac_blanc_2025_01.pdf" },
+      { titre: "Bac blanc, avril 2025", description: "Probabilités, logarithme, suites, espace et équation différentielle.", lien: "terminaleSpe/ds/anciens/Bac_blanc_2025_04.pdf" },
     ]},
     { titre: "Grand oral", rubrique: "grand-oral", ressources: [
       { titre: "L'épreuve : règles, grille indicative et sites utiles", description: "Les règles de la session 2027.", lien: "terminaleSpe/grand-oral/" },
