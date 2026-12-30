@@ -63,14 +63,16 @@ const CATALOGUE = [
     { titre: "Fractions, puissances et racines carrées", ressources: [
       { titre: "Cours", lien: "seconde/fractions/Fractions_puissances_racines.pdf", ipad: "seconde/fractions/Fractions_puissances_racines_iPad.pdf" },
     ]},
-    { titre: "Translations et vecteurs", ressources: [
-      { titre: "Cours, chapitre 1", lien: "seconde/vecteurs/Vecteurs_1.pdf", ipad: "seconde/vecteurs/Vecteurs_1_iPad.pdf" },
+    { titre: "Translations et vecteurs, chapitre 1", ressources: [
+      { titre: "Cours", lien: "seconde/vecteurs/Vecteurs_1.pdf", ipad: "seconde/vecteurs/Vecteurs_1_iPad.pdf" },
       { titre: "Atelier Vecteurs", description: "S'entraîner : translations, vecteurs égaux, milieu, somme et relation de Chasles.", lien: "vecteurs/chapitre1/" },
       { titre: "Correction de l'exercice 17", description: "Translations et milieux, correction animée pas à pas.", lien: "vecteurs/chapitre1/exercice17.html" },
     ]},
-    { titre: "Nombres réels", ressources: [
-      { titre: "Cours, chapitre 1", description: "Les ensembles de nombres.", lien: "seconde/nombres-reels/Nombres_reels_1.pdf" },
-      { titre: "Cours, chapitre 2", description: "Intervalles et valeur absolue.", lien: "seconde/nombres-reels/Nombres_reels_2.pdf", ipad: "seconde/nombres-reels/Nombres_reels_2_iPad.pdf" },
+    { titre: "Nombres réels, chapitre 1", ressources: [
+      { titre: "Cours", description: "Les ensembles de nombres.", lien: "seconde/nombres-reels/Nombres_reels_1.pdf" },
+    ]},
+    { titre: "Nombres réels, chapitre 2", ressources: [
+      { titre: "Cours", description: "Intervalles et valeur absolue.", lien: "seconde/nombres-reels/Nombres_reels_2.pdf", ipad: "seconde/nombres-reels/Nombres_reels_2_iPad.pdf" },
     ]},
     { titre: "Notion de fonction", ressources: [
       { titre: "Cours", lien: "seconde/fonctions/Notion_de_fonction.pdf", ipad: "seconde/fonctions/Notion_de_fonction_iPad.pdf" },
