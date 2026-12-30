@@ -4,16 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Exercice 17 – Translations et milieux</title>
-<link rel="stylesheet" href="../../site/polices/polices.css">
 <style>
+@font-face{font-family:"Old Standard TT";src:url("../../site/polices/old-standard-tt-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Old Standard TT";src:url("../../site/polices/old-standard-tt-latin-700-normal.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Old Standard TT";src:url("../../site/polices/old-standard-tt-latin-400-italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
   :root{
-    --bg:#f6f4ee; --card:#fff; --ink:#1e2330; --muted:#6b7080; --line:#e3dfd3;
+    color-scheme:light;
+    --bg:#fff; --card:#fff; --ink:#111; --muted:#555; --line:#111; --rouge:#b3201b;
     --tri:#2f6fdb; --vec:#e0482f; --pur:#7c4ddb; --mid:#159a6a; --hl:#f2b705;
     font-size:clamp(16px,.9vw + 8px,24px);
   }
   *{box-sizing:border-box}
   html,body{height:100%}
-  body{margin:0;font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);
+  body{margin:0;font-family:"Old Standard TT","Times New Roman",serif;background:var(--bg);color:var(--ink);
     display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:430px;-webkit-text-size-adjust:100%}
   button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
   header{flex:none;display:flex;align-items:center;gap:.7rem;padding:.5rem 1rem .15rem}
@@ -28,7 +31,7 @@
   #svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
   .corner{position:absolute;top:.55rem;right:.6rem;display:flex}
   .hint{font-size:.74rem;font-weight:600;color:var(--muted);background:rgba(255,255,255,.85);border-radius:99px;padding:.22rem .7rem;pointer-events:none}
-  .grid{stroke:#ece8dc;stroke-width:1;fill:none}
+  .grid{stroke:#e6e6e6;stroke-width:1;fill:none}
   .tri{fill:rgba(47,111,219,.08);stroke:var(--tri);stroke-linejoin:round}
   .seg{stroke:var(--ink);stroke-linecap:round}
   .dash{stroke:var(--muted);stroke-dasharray:7 6}
@@ -37,7 +40,7 @@
   .trace{stroke-dasharray:3 5;opacity:.7}
   .pt{fill:#fff;stroke:var(--ink)}
   .pt.newp{fill:var(--vec);stroke:#fff}
-  .lab{font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:800;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-linejoin:round;pointer-events:none}
+  .lab{font-family:"Old Standard TT","Times New Roman",serif;font-style:italic;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-linejoin:round;pointer-events:none}
   .knob{fill:var(--tri);stroke:#fff;pointer-events:none}
   .hit{fill:transparent;cursor:grab;touch-action:none}
   .hit.on{cursor:grabbing}
@@ -64,12 +67,12 @@
   @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   .box{background:#fff8e1;border-left:4px solid var(--hl);padding:.4rem .7rem;border-radius:6px}
   .concl{background:#e7f6ef;border-left:4px solid var(--mid);padding:.45rem .7rem;border-radius:6px;font-weight:600}
-  .m{font-family:"Times New Roman",Times,serif;font-style:italic;font-size:1.08em;white-space:nowrap}
-  .v{position:relative;display:inline-block;font-family:"Times New Roman",Times,serif;font-style:italic;font-size:1.08em;padding-top:.3em;line-height:1;white-space:nowrap}
+  .m{font-family:"Old Standard TT","Times New Roman",serif;font-style:italic;font-size:1.08em;white-space:nowrap}
+  .v{position:relative;display:inline-block;font-family:"Old Standard TT","Times New Roman",serif;font-style:italic;font-size:1.08em;padding-top:.3em;line-height:1;white-space:nowrap}
   .v::before{content:"";position:absolute;left:.05em;right:.14em;top:.1em;border-top:.075em solid currentColor}
   .v::after{content:"";position:absolute;right:0;top:-.03em;border-left:.3em solid currentColor;border-top:.17em solid transparent;border-bottom:.17em solid transparent}
   .v.r{color:#c8371f} .v.p{color:#6a3fd0} .v.g{color:#0f8257}
-  .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-family:"Times New Roman",Times,serif;font-style:italic;font-size:.95em;line-height:1.05;margin:0 .1em}
+  .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-family:"Old Standard TT","Times New Roman",serif;font-style:italic;font-size:.95em;line-height:1.05;margin:0 .1em}
   .fr span:first-child{border-bottom:.08em solid currentColor;padding:0 .2em .04em}
   .fr span:last-child{padding:.04em .2em 0}
   .eq{display:block;text-align:center;margin-top:.3em;white-space:nowrap}
@@ -97,6 +100,44 @@
   }
   @media (prefers-reduced-motion:reduce){
     body.invite .ringp,.modes.pulse button:not(.on){animation:none}
+  }
+
+  /* ---------- style du site : filets noirs, angles droits, rouge pour ce qu'on active ---------- */
+  :root{font-size:clamp(17px,.9vw + 9px,25px)}
+  :is(button):focus-visible{outline:3px solid var(--rouge);outline-offset:2px}
+  header{align-items:baseline;margin:0 1rem;padding:.35rem 0 .2rem;border-bottom:4px double var(--ink)}
+  header h1{font-size:1.75rem;font-weight:400;line-height:1.1}
+  header .sub{font-size:1.05rem;font-style:italic;color:var(--ink)}
+  main{padding-top:.7rem}
+  .card{border:1px solid var(--ink);border-radius:0;box-shadow:none}
+  #panel{border:0;padding:0 0 0 .3rem}
+  .chip,.hint{font-size:.9rem;font-weight:400;border-radius:0}
+  .chip{border:1px solid var(--ink)}
+  .hint{font-style:italic;color:var(--ink)}
+  .stepno{font-size:1.1rem;font-weight:400;font-style:italic;letter-spacing:0;text-transform:none;color:var(--rouge)}
+  .dot{border:4px solid transparent;padding:0;background:#fff padding-box;box-shadow:none;position:relative}
+  .dot::before{content:"";position:absolute;inset:0;border:1px solid var(--ink);border-radius:50%;background:#fff}
+  .dot.on{background:none}.dot.on::before{background:var(--ink)}
+  .dot.cur{box-shadow:none}.dot.cur::before{background:var(--rouge);border-color:var(--rouge)}
+  #title{font-size:1.4rem;font-weight:700;line-height:1.15}
+  .beats i{height:3px;border-radius:0;background:#ddd}.beats i.on{background:var(--ink)}
+  #text{font-size:1.1rem;line-height:1.45}
+  .box,.concl{background:#fff;border-radius:0;font-weight:400}
+  .box{border-left:4px solid var(--ink);padding:.15rem .7rem}
+  .concl{border:4px double var(--ink);padding:.4rem .7rem}
+  .m,.v{font-size:1.04em}
+  .modes{font-size:1rem;font-weight:400;color:var(--ink);font-style:italic}
+  .modes button{border:1px solid var(--ink);border-radius:0;font-weight:400;font-style:normal;padding:.3rem .75rem}
+  .modes button.on{background:#fff;color:var(--rouge);border-color:var(--rouge);font-weight:700}
+  @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(179,32,27,0)}50%{box-shadow:0 0 0 5px rgba(179,32,27,.25)}}
+  .b{background:#fff;color:var(--ink);border:1px solid var(--ink);border-radius:0;font-weight:400;font-size:1.05rem}
+  .b:hover:not(:disabled),.modes button:hover,.chip:hover{color:var(--rouge);border-color:var(--rouge)}
+  .alt.on{background:#fff;color:var(--rouge);border-color:var(--rouge)}
+  .next{border:4px double var(--ink);font-weight:700}
+  @media (orientation:portrait) and (max-width:900px){
+    :root{font-size:clamp(17px,2.5vw,22px)}
+    header{margin:0 .6rem;padding:.2rem 0}header h1{font-size:1.5rem}header .sub{font-size:.95rem}
+    #panel{padding:.2rem 0 0}
   }
 </style>
 <style id="dyn"></style>
@@ -149,7 +190,7 @@
 'use strict';
 const NS='http://www.w3.org/2000/svg', $=id=>document.getElementById(id);
 const svg=$('svg'), layer=$('layer'), handles=$('handles'), bg=$('bg'), fig=$('figure');
-const RED='#e0482f', PUR='#7c4ddb', GRN='#159a6a', INK='#1e2330';
+const RED='#e0482f', PUR='#7c4ddb', GRN='#159a6a', INK='#111';
 const YEL='rgba(242,183,5,.26)', GRF='rgba(21,154,106,.14)', GRF2='rgba(21,154,106,.30)';
 const DEF={A:{x:140,y:470}, B:{x:440,y:486}, C:{x:230,y:90}};
 const P={A:{...DEF.A}, B:{...DEF.B}, C:{...DEF.C}};
