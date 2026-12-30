@@ -37,12 +37,13 @@ h1{font-weight:400;font-size:clamp(2.3rem,5.4vw,4.1rem);line-height:1.05}
 header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 32px;border-bottom:1px solid var(--encre);margin-bottom:30px;padding-bottom:18px}
 header .figure{flex:0 1 250px}
 h1 small{display:block;font-size:.46em;line-height:1.25;font-style:italic;margin-top:.2em}
-.table{columns:2 400px;column-gap:56px}
-.table section{break-inside:avoid;margin-bottom:28px}
+.table{columns:2 400px;column-gap:56px;orphans:1;widows:1}
+/* inline-block : certains navigateurs coupaient une ligne en deux au bas d'une colonne */
+.table section{display:inline-block;width:100%;vertical-align:top;break-inside:avoid;margin-bottom:28px}
 .table.seule{columns:auto;max-width:760px}
 .table h2{font-size:1.65rem;line-height:1.2;margin-bottom:2px}
 .table h2 span{font-weight:400}
-.ligne{display:flex;align-items:flex-end;column-gap:10px}
+.ligne{break-inside:avoid;display:flex;align-items:flex-end;column-gap:10px}
 .table .principal{flex:0 1 auto;min-width:0;padding:8px 0;font-size:1.3rem;line-height:1.25;text-decoration:none}
 .table .principal:hover{text-decoration:underline;text-underline-offset:.18em}
 .points{flex:1 0 16px;border-bottom:2px dotted var(--encre);margin-bottom:15px}
