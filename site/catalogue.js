@@ -114,10 +114,8 @@ const CATALOGUE = [
     { titre: "Suites", ressources: [
       { titre: "Cours, chapitre 1", lien: "terminaleSpe/suites/Suites_1.pdf", ipad: "terminaleSpe/suites/Suites_1_iPad.pdf" },
     ]},
-    { titre: "Limites de fonctions", ressources: [
-      { titre: "Cours, chapitre 1", lien: "terminaleSpe/limites/Limites_1.pdf", ipad: "terminaleSpe/limites/Limites_1_iPad.pdf" },
-      { titre: "Cours, chapitre 2", lien: "terminaleSpe/limites/Limites_2.pdf", ipad: "terminaleSpe/limites/Limites_2_iPad.pdf" },
-      { titre: "Fiche d'exercices, chapitre 2", lien: "terminaleSpe/limites/Exercices_limites_2.pdf", corrige: "terminaleSpe/limites/Exercices_limites_2_corrige.pdf" },
+    { titre: "Limites de fonctions, chapitre 1", ressources: [
+      { titre: "Cours", lien: "terminaleSpe/limites/Limites_1.pdf", ipad: "terminaleSpe/limites/Limites_1_iPad.pdf" },
     ]},
     { titre: "Dérivation", ressources: [
       { titre: "Cours", lien: "terminaleSpe/derivation/Derivation.pdf" },
@@ -142,6 +140,10 @@ const CATALOGUE = [
     { titre: "Fonction logarithme népérien", ressources: [
       { titre: "Cours", lien: "terminaleSpe/logarithme/Logarithme.pdf", ipad: "terminaleSpe/logarithme/Logarithme_iPad.pdf" },
       { titre: "Fiche d'exercices", lien: "terminaleSpe/logarithme/Exercices_logarithme.pdf", corrige: "terminaleSpe/logarithme/Exercices_logarithme_corrige.pdf" },
+    ]},
+    { titre: "Limites de fonctions, chapitre 2", ressources: [
+      { titre: "Cours", lien: "terminaleSpe/limites/Limites_2.pdf", ipad: "terminaleSpe/limites/Limites_2_iPad.pdf" },
+      { titre: "Fiche d'exercices", lien: "terminaleSpe/limites/Exercices_limites_2.pdf", corrige: "terminaleSpe/limites/Exercices_limites_2_corrige.pdf" },
     ]},
     { titre: "Combinatoire et dénombrement", ressources: [
       { titre: "Cours", lien: "terminaleSpe/combinatoire/Combinatoire.pdf", ipad: "terminaleSpe/combinatoire/Combinatoire_iPad.pdf" },
