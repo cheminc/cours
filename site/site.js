@@ -29,6 +29,14 @@
   }
   const nombre = c => c.chapitres.reduce((n, ch) => n + ch.ressources.length, 0);
 
+  // Menu en haut de page ; menu.js y ajoute la liste des classes.
+  function menu(ici) {
+    const nav = el("nav", { class: "menu", "aria-label": "Menu du site" });
+    nav.append(el("a", ici ? { href: adresse("./") } : { href: adresse("./"), "aria-current": "page" }, "Accueil"));
+    if (ici) nav.append(el("a", { href: location.pathname, "aria-current": "page" }, ici));
+    return nav;
+  }
+
   function accueil(main) {
     const grille = el("ul", { class: "planches" });
     for (const c of CATALOGUE.filter(nombre)) {
@@ -38,7 +46,7 @@
         el("div", { class: "legende" }, el("h2", {}, NOMS[c.niveau]),
           el("p", {}, el("span", {}, c.matiere), el("em", {}, k + (k > 1 ? " ressources" : " ressource")))))));
     }
-    main.append(el("h1", {}, "Mathématiques et sciences"), grille);
+    main.append(menu(), el("h1", {}, "Mathématiques et sciences"), grille);
     const vides = CATALOGUE.filter(c => !nombre(c));
     if (vides.length) main.append(el("p", { class: "avenir" },
       "À venir : " + vides.map(c => (c.matiere === "SNT" ? c.matiere : c.matiere.toLowerCase()) + " en " + NOMS[c.niveau].toLowerCase()).join(" ; ") + "."));
@@ -46,7 +54,8 @@
 
   function classe(main, dossier) {
     const c = CATALOGUE.find(x => x.dossier === dossier);
-    const retour = el("a", { class: "retour", href: adresse("./") }, "Toutes les classes");
+    const retour = menu(c && NOMS[c.niveau] + " " + (c.matiere === "SNT" ? "SNT" : c.matiere.toLowerCase()
+      .replace("spécialité", "spé").replace("mathématiques", "maths").replace("enseignement scientifique", "ens. sci.")));
     if (!c) { main.append(retour, el("h1", {}, "Classe introuvable")); return; }
     document.title = c.matiere + ", " + NOMS[c.niveau];
     main.append(retour, el("header", {},

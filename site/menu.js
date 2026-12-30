@@ -36,6 +36,8 @@
     s.innerHTML = "<span>Toutes les classes</span><b>Classes</b>"; l.className = "liste";
     for (const c of CATALOGUE) if (liens(c).length) l.append(lien(nom(c), adresse(c.dossier + "/"), c === ici));
     d.append(s, l);
+    // La liste s'ouvre vers la gauche, ou vers la droite s'il n'y a pas la place.
+    d.addEventListener("toggle", () => { l.classList.remove("droite"); if (d.open && l.getBoundingClientRect().left < 0) l.classList.add("droite"); });
     addEventListener("pointerdown", e => { if (!e.composedPath().includes(d)) d.open = false; }, true);
     d.addEventListener("keydown", e => { if (e.key === "Escape") { d.open = false; s.focus(); e.stopPropagation(); } });
     return d;
@@ -54,6 +56,7 @@
     summary{list-style:none}summary::-webkit-details-marker{display:none}
     summary::after{content:"";display:inline-block;margin-left:7px;vertical-align:.15em;border:5px solid transparent;border-top-color:currentColor;border-bottom:0}
     .liste{position:absolute;right:0;top:100%;background:#fff;border:1px solid #111;padding:4px 0;max-height:calc(100vh - 70px);overflow:auto}
+    .liste.droite{left:0;right:auto}
     .liste a{display:block;padding:10px 18px}
     .liste .ici{color:#b3201b}
     @media(max-width:560px){details{position:static}:host([dans-menu]){position:static}.liste{left:0;right:0}summary span{display:none}b{display:inline}nav{gap:0 14px;padding:0 10px;font-size:16px}:host([dans-menu]) details{font-size:1.05rem}}

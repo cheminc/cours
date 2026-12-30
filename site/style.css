@@ -15,6 +15,11 @@ main{max-width:1240px;min-height:calc(100vh - 2*clamp(8px,2vw,24px));margin:auto
 h1{font-weight:400;font-size:clamp(2.3rem,5.4vw,4.1rem);line-height:1.05}
 .figure svg{display:block;width:100%;height:auto}
 
+/* Menu */
+.menu{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:0 26px;background:#fff;border-bottom:1px solid var(--encre);margin-bottom:22px}
+.menu a{padding:10px 0;text-underline-offset:.18em}
+.menu a[aria-current]{color:var(--rouge);font-weight:700;text-decoration:none}
+
 /* Accueil */
 .accueil h1{text-align:center;margin-bottom:clamp(20px,3vw,34px)}
 .planches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:clamp(14px,2vw,24px)}
@@ -27,7 +32,6 @@ h1{font-weight:400;font-size:clamp(2.3rem,5.4vw,4.1rem);line-height:1.05}
 .avenir{margin-top:28px;text-align:center;font-style:italic;font-size:1.125rem}
 
 /* Page de classe */
-.retour{display:inline-block;padding:9px 0}
 header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 32px;border-bottom:1px solid var(--encre);margin-bottom:30px;padding-bottom:18px}
 header .figure{flex:0 1 250px}
 h1 small{display:block;font-size:.46em;line-height:1.25;font-style:italic;margin-top:.2em}
@@ -44,6 +48,8 @@ h1 small{display:block;font-size:.46em;line-height:1.25;font-style:italic;margin
 .plus{color:var(--rouge);text-underline-offset:.18em}
 .table li p{margin:-6px 0 6px;font-size:1.0625rem;line-height:1.35}
 @media (max-width:560px){
+  .menu{gap:0 16px;font-size:1.05rem}
+  .menu a{padding:7px 0}
   header .figure{flex-basis:130px}
   .versions{flex-direction:column;align-items:flex-end}
   .planches a{display:flex;align-items:center;gap:16px;padding:12px}
