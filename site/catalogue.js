@@ -159,6 +159,10 @@ const CATALOGUE = [
       { titre: "Cours", lien: "terminaleSpe/suites/Suites_2.pdf", ipad: "terminaleSpe/suites/Suites_2_iPad.pdf" },
       { titre: "Fiche d'exercices", description: "Exercices type bac.", lien: "terminaleSpe/suites/Exercices_suites_2.pdf", corrige: "terminaleSpe/suites/Exercices_suites_2_corrige.pdf" },
     ]},
+    { titre: "Primitives et équations différentielles", ressources: [
+      { titre: "Cours", lien: "terminaleSpe/primitives/Primitives_equations_differentielles.pdf", ipad: "terminaleSpe/primitives/Primitives_equations_differentielles_iPad.pdf" },
+      { titre: "Fiche d'exercices", lien: "terminaleSpe/primitives/Exercices_primitives_equations_differentielles.pdf", corrige: "terminaleSpe/primitives/Exercices_primitives_equations_differentielles_corrige.pdf" },
+    ]},
     { titre: "Devoirs maison", ressources: [
       { titre: "DM 1", lien: "terminaleSpe/dm/DM1.pdf", corrige: "terminaleSpe/dm/DM1_corrige.pdf" },
       { titre: "DM 2", lien: "terminaleSpe/dm/DM2.pdf", corrige: "terminaleSpe/dm/DM2_corrige.pdf" },
