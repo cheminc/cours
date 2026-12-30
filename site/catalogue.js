@@ -171,6 +171,10 @@ const CATALOGUE = [
       { titre: "Cours", lien: "terminaleSpe/espace/cours_representations_parametriques.pdf", ipad: "terminaleSpe/espace/cours_representations_parametriques_iPad.pdf" },
       { titre: "Fiche d'exercices", lien: "terminaleSpe/espace/fiche_ex_representations_parametriques.pdf", corrige: "terminaleSpe/espace/fiche_ex_representations_parametriques_corrige.pdf" },
     ]},
+    { titre: "Fonctions trigonométriques", ressources: [
+      { titre: "Cours", lien: "terminaleSpe/trigonometrie/cours_fonctions_trigonometriques.pdf", ipad: "terminaleSpe/trigonometrie/cours_fonctions_trigonometriques_iPad.pdf" },
+      { titre: "Fiche d'exercices", lien: "terminaleSpe/trigonometrie/fiche_ex_fonctions_trigonometriques.pdf", corrige: "terminaleSpe/trigonometrie/fiche_ex_fonctions_trigonometriques_corrige.pdf" },
+    ]},
     { titre: "Devoirs maison", ressources: [
       { titre: "DM 1", lien: "terminaleSpe/dm/DM1.pdf", corrige: "terminaleSpe/dm/DM1_corrige.pdf" },
       { titre: "DM 2", lien: "terminaleSpe/dm/DM2.pdf", corrige: "terminaleSpe/dm/DM2_corrige.pdf" },
