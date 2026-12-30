@@ -175,6 +175,10 @@ const CATALOGUE = [
       { titre: "Cours", lien: "terminaleSpe/trigonometrie/cours_fonctions_trigonometriques.pdf", ipad: "terminaleSpe/trigonometrie/cours_fonctions_trigonometriques_iPad.pdf" },
       { titre: "Fiche d'exercices", lien: "terminaleSpe/trigonometrie/fiche_ex_fonctions_trigonometriques.pdf", corrige: "terminaleSpe/trigonometrie/fiche_ex_fonctions_trigonometriques_corrige.pdf" },
     ]},
+    { titre: "Loi des grands nombres", ressources: [
+      { titre: "Cours", lien: "terminaleSpe/loi-des-grands-nombres/Loi_des_grands_nombres.pdf", ipad: "terminaleSpe/loi-des-grands-nombres/Loi_des_grands_nombres_iPad.pdf" },
+      { titre: "Fiche d'exercices", lien: "terminaleSpe/loi-des-grands-nombres/Exercices_loi_des_grands_nombres.pdf", corrige: "terminaleSpe/loi-des-grands-nombres/Exercices_loi_des_grands_nombres_corrige.pdf" },
+    ]},
     { titre: "Devoirs maison", ressources: [
       { titre: "DM 1", lien: "terminaleSpe/dm/DM1.pdf", corrige: "terminaleSpe/dm/DM1_corrige.pdf" },
       { titre: "DM 2", lien: "terminaleSpe/dm/DM2.pdf", corrige: "terminaleSpe/dm/DM2_corrige.pdf" },
