@@ -6,6 +6,12 @@ Site statique : des fichiers HTML, sans base de données ni étape de fabricatio
 
 1. Déposer le fichier dans le dossier de la classe, par exemple `3e/fractions/index.html`.
 2. Ajouter une ligne dans `site/catalogue.js`, le seul fichier à modifier. L'accueil et la page de la classe se mettent à jour seuls.
+3. Si c'est une page web, coller juste après `<body>` les deux lignes du menu (adapter le nombre de `../`) :
+
+       <script src="../../site/catalogue.js"></script>
+       <script src="../../site/menu.js"></script>
+
+Les PDF s'ouvrent dans un nouvel onglet, les pages web dans le même.
 
 Les dessins de chaque classe sont dans `site/figures.js`.
 

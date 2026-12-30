@@ -20,6 +20,8 @@
     e.append(...enfants);
     return e;
   }
+  // Les PDF s'ouvrent dans un nouvel onglet, les pages web dans le même.
+  const onglet = lien => lien.endsWith(".pdf") ? { target: "_blank", rel: "noopener" } : {};
   function figure(dossier) {
     const f = el("div", { class: "figure" });
     f.innerHTML = FIGURES[dossier] || "";
@@ -59,13 +61,13 @@
       for (const r of ch.ressources) {
         const versions = el("span", { class: "versions" });
         for (const [cle, texte] of [["ipad", "Version formulaire"], ["corrige", "Corrigé"]])
-          if (r[cle]) versions.append(el("a", { class: "plus", href: adresse(r[cle]),
+          if (r[cle]) versions.append(el("a", { class: "plus", href: adresse(r[cle]), ...onglet(r[cle]),
             "aria-label": texte + " : " + r.titre + ", " + ch.titre }, texte));
         if (!versions.childElementCount)
           versions.append(el("span", { class: "genre" }, r.lien.endsWith(".pdf") ? "PDF" : "Page web"));
         const li = el("li", {}, el("div", { class: "ligne" },
           // Espace insécable avant ? ! : ; pour ne pas les isoler en début de ligne.
-          el("a", { class: "principal", href: adresse(r.lien) }, r.titre.replace(/ ([?!:;])/g, "\u00a0$1")),
+          el("a", { class: "principal", href: adresse(r.lien), ...onglet(r.lien) }, r.titre.replace(/ ([?!:;])/g, "\u00a0$1")),
           el("span", { class: "points", "aria-hidden": "true" }), versions));
         if (r.description) li.append(el("p", {}, r.description));
         liste.append(li);
